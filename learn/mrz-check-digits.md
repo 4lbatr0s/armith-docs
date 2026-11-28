@@ -35,4 +35,4 @@ The same rule gives 2 for the birth date `740812` and 9 for the expiry date `120
 - A final **composite** digit covers the document number, birth date, expiry date and the optional data together.
 
 ## What a pass does and does not mean
-A pass proves the MRZ is internally consistent. It does not prove the document is genuine: a forger can compute correct digits. Genuineness needs more evidence, for example the chip signature ([eID NFC](/advanced/eid-nfc)) and visual checks. The free `/tools/id-check` page in the Armith web app parses a pasted MRZ (TD1, TD2, TD3) and tests every digit in your browser.
+A pass proves the MRZ is internally consistent. It does not prove the document is genuine: a forger can compute correct digits. Genuineness needs more evidence, for example the chip signature ([eID NFC](/advanced/eid-nfc)) and visual checks. The free [ID checker](https://armith-app.mountain42.dev/tools/id-check) in the Armith web app parses a pasted MRZ (TD1, TD2, TD3) and tests every digit in your browser.

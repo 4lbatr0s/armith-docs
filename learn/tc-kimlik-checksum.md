@@ -5,7 +5,7 @@ description: "The two check digits of the Turkish national ID number (TC Kimlik 
 
 # How the TC Kimlik number checksum works
 
-The Turkish national identity number (TC Kimlik No) has 11 digits. The last two are check digits. They let you reject a mistyped or invented number without calling any service. You can try it in your browser with the free ID checker in the Armith web app (`/tools/id-check`): nothing you type is sent anywhere.
+The Turkish national identity number (TC Kimlik No) has 11 digits. The last two are check digits. They let you reject a mistyped or invented number without calling any service. You can try it in your browser with the free [ID checker](https://armith-app.mountain42.dev/tools/id-check) in the Armith web app: nothing you type is sent anywhere.
 
 ## The rules
 Write the digits as d1 to d11.
