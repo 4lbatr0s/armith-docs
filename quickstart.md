@@ -2,22 +2,93 @@
 description: "Choose an integration path and make your first verification in about five minutes."
 ---
 
-# Quickstart — Get Verified in 5 Minutes
+# Quickstart
 
-Choose your integration path and follow the steps. Each path takes ~5 minutes.
+In about five minutes you run one ID check in the sandbox and read its result. Then you pick how to build it into your product.
+
+## Your first verification
+
+You need a **sandbox key** (`ak_test_…`). Create one in **Dashboard → Integrations → API keys** and choose "Sandbox". Sandbox calls cost nothing, use no quota and need no real document: any image URL works.
+
+1. Set your key in your shell.
+
+   ```bash
+   export ARMITH_API_KEY="ak_test_YOUR_KEY"
+   ```
+
+2. Run an ID check. `sandboxScenario` tells the sandbox which outcome to return.
+
+   ::: code-group
+
+   ```bash [curl]
+   curl -X POST "https://armith-backend-live.onrender.com/kyc/id-check" \
+     -H "x-api-key: $ARMITH_API_KEY" \
+     -H "Content-Type: application/json" \
+     -d '{"countryCode": "TR", "frontImageUrl": "https://example.com/test.jpg", "sandboxScenario": "approved"}'
+   ```
+
+   ```ts [Node]
+   import { Armith } from '@armith/node';
+
+   const armith = new Armith({ apiKey: process.env.ARMITH_API_KEY! });
+   const outcome = await armith.verifyId({
+     countryCode: 'TR',
+     frontImageUrl: 'https://example.com/test.jpg',
+     sandboxScenario: 'approved'
+   });
+   console.log(outcome);
+   ```
+
+   ```python [Python]
+   import os
+   from armith import Armith
+
+   armith = Armith(os.environ["ARMITH_API_KEY"])
+   outcome = armith.verify_id({
+       "countryCode": "TR",
+       "frontImageUrl": "https://example.com/test.jpg",
+       "sandboxScenario": "approved",
+   })
+   print(outcome)
+   ```
+
+   :::
+
+3. Read the answer. A successful check returns `status: "approved"` and a `profileId`. Keep the `profileId`.
+
+4. Ask for the status of that profile.
+
+   ```bash
+   curl "https://armith-backend-live.onrender.com/kyc/status/PROFILE_ID" \
+     -H "x-api-key: $ARMITH_API_KEY"
+   ```
+
+   You see `APPROVED`. Change `sandboxScenario` to `rejected_blur` or `under_review` and run step 2 again to see the other outcomes. All scenarios are in [Sandbox testing](/reference/sandbox-testing).
+
+Next, pick how to build it into your product.
+
+## Choose how to integrate
+
+| You want | Use |
+|---|---|
+| Full control of the screens, any backend language | [Option A: REST API](#option-a-rest-api-backend-to-backend) |
+| The fastest web integration, no capture screens to build | [Option B: hosted capture](#option-b-hosted-capture-pages-redirect) |
+| A native camera in a React Native app | [Option C: mobile SDK](#option-c-mobile-sdk-react-native) |
+
+Examples below use a sandbox key. Switch to a live key (`ak_live_…`) only after the [go-live checklist](/go-live).
 
 ---
 
-## Option A: Direct REST API (Backend-to-Backend)
+## Option A: REST API (backend to backend)
 
 **Best for:** Custom frontends, server-side flows, any language
 
-### Prerequisites
+### Before you start
 - Armith account with dashboard access
 - API key from **Integrations → API Keys** (select "Live" for production, "Sandbox" for testing)
 - Backend server that can send HTTP requests
 
-### 5-Step Flow
+### Steps
 
 ```bash
 # 1. Health check
@@ -25,7 +96,7 @@ curl -sS "https://armith-backend-live.onrender.com/health"
 
 # 2. Get upload URL for ID front
 curl -X POST "https://armith-backend-live.onrender.com/kyc/upload-url" \
-  -H "x-api-key: ak_live_YOUR_KEY" \
+  -H "x-api-key: ak_test_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{"fileType": "image/jpeg", "documentType": "id-front"}'
 # Save the "downloadUrl" from response
@@ -37,7 +108,7 @@ curl -X PUT "UPLOAD_URL_FROM_STEP_2" \
 
 # 4. Run ID verification
 curl -X POST "https://armith-backend-live.onrender.com/kyc/id-check" \
-  -H "x-api-key: ak_live_YOUR_KEY" \
+  -H "x-api-key: ak_test_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "countryCode": "TR",
@@ -47,28 +118,28 @@ curl -X POST "https://armith-backend-live.onrender.com/kyc/id-check" \
 
 # 5. Check status
 curl -X GET "https://armith-backend-live.onrender.com/kyc/status/PROFILE_ID" \
-  -H "x-api-key: ak_live_YOUR_KEY"
+  -H "x-api-key: ak_test_YOUR_KEY"
 ```
 
 **Next:** [Full REST API Guide →](/guides/rest-api/get-started)
 
 ---
 
-## Option B: Hosted Capture Pages (Redirect-Based)
+## Option B: Hosted capture pages (redirect)
 
 **Best for:** Web apps, quick integration, no capture UI to build
 
-### Prerequisites
+### Before you start
 - Armith account with dashboard access
 - API key from **Integrations → API Keys**
 - A callback URL in your app (e.g., `https://yourapp.com/kyc/callback`)
 
-### 4-Step Flow
+### Steps
 
 ```bash
 # 1. Create a KYC session (your backend)
 curl -X POST "https://armith-backend-live.onrender.com/kyc/profiles" \
-  -H "x-api-key: ak_live_YOUR_KEY" \
+  -H "x-api-key: ak_test_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "integrationExternalRef": "order-12345",
@@ -86,7 +157,7 @@ curl -X POST "https://armith-backend-live.onrender.com/kyc/profiles" \
 
 # 4. Exchange code for result (your backend)
 curl -X POST "https://armith-backend-live.onrender.com/kyc/sessions/complete" \
-  -H "x-api-key: ak_live_YOUR_KEY" \
+  -H "x-api-key: ak_test_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{"code": "CODE_FROM_CALLBACK", "state": "csrf-token-abc123"}'
 ```
@@ -99,7 +170,7 @@ curl -X POST "https://armith-backend-live.onrender.com/kyc/sessions/complete" \
 
 **Best for:** React Native mobile apps, native camera experience
 
-### Prerequisites
+### Before you start
 - React Native project (Expo dev client or bare RN)
 - Armith account with API key
 - Backend endpoint to create sessions
@@ -113,7 +184,7 @@ npm install github:armith/kyc-react-native
 npm install github:armith/kyc-capture
 ```
 
-### Basic Flow
+### Basic flow
 
 ```tsx
 import { ArmithKyc } from '@armith/kyc-react-native';
@@ -142,18 +213,7 @@ const result = await kyc.pollStatus();
 
 ---
 
-## Quick Decision: Which Path?
-
-| Need | Choose |
-|------|--------|
-| Build your own upload UI, any backend language | **REST API** |
-| Web app, want fastest integration, redirect OK | **Hosted Capture** |
-| React Native app, want native camera | **Mobile SDK** |
-| Need to test without real LLM calls | Use **Sandbox** keys (`ak_test_`) on any path |
-
----
-
-## Common Gotchas
+## Common mistakes
 
 | Issue | Fix |
 |-------|-----|
@@ -165,9 +225,10 @@ const result = await kyc.pollStatus();
 
 ---
 
-## What's Next?
+## What next?
 
-- [Integration Patterns](/concepts/integration-patterns) — deeper comparison
-- [Authentication](/reference/authentication) — API keys, sessions, idempotency
-- [Webhooks](/guides/webhooks/get-started) — real-time results instead of polling
-- [Troubleshooting](/troubleshooting/common-errors) — error codes with fixes
+- [Go-live checklist](/go-live): before real applicants use it
+- [Choose an integration](/concepts/integration-patterns): a deeper comparison
+- [Authentication](/reference/authentication): API keys, sessions, idempotency
+- [Webhooks](/guides/webhooks/get-started): results without polling
+- [Error codes](/reference/error-codes) and [common errors](/troubleshooting/common-errors): what each one means and how to fix it
