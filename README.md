@@ -18,6 +18,10 @@ npm run docs:build
 npm run docs:preview
 ```
 
+## Design
+
+The docs use the Armith app's design language (`armith/frontend/DESIGN.md`): Inter and IBM Plex Mono self-hosted in `public/fonts/`, colours and sizes from `.vitepress/theme/armith-tokens.css` (a copy of the app's `tokens.css`; keep the two in step), and `.vitepress/theme/armith-docs.css` maps them onto VitePress. Light and dark follow VitePress's toggle.
+
 ## Environment
 
 Copy `.env.example` to `.env`. `VITE_APP_URL` is the dashboard link on the home page. Optional `VITE_BACKEND_URL` sets the REST playground default (otherwise sandbox).

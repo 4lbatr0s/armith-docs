@@ -1,0 +1,166 @@
+/* Armith docs tokens: a copy of armith/frontend/src/styles/tokens.css, so the docs look like the app.
+   Keep the values in step with that file. The dark theme hangs on VitePress's html.dark class. */
+/**
+ * Armith design tokens: the ONLY place raw colour / size / radius / shadow / z-index values live.
+ * Direction: the Linear style (ADR 008): neutral greys with almost no hue, Inter, dense 28px controls, one
+ * ultramarine accent used sparingly (primary action, links, focus, selection). Colour is otherwise reserved for status.
+ * Prefixed `--ds-` so every token is greppable. Light is the default; dark is a first-class theme via [data-theme='dark'].
+ * Every text/background pair is checked against WCAG AA in tokens.test.js.
+ */
+/* LIGHT */
+:root {
+  color-scheme: light;
+
+  --ds-bg: #f8f8f8;
+  --ds-surface: #ffffff;
+  --ds-surface-2: #f1f1f2;
+  --ds-ink: #282a30;
+  --ds-ink-muted: #6a6971;
+  --ds-line: #e9e8ea;
+  --ds-line-control: #8b8a92;
+
+  --ds-accent: #2748b0;
+  --ds-accent-hover: #1e3a94;
+  --ds-accent-text: #2748b0;
+  --ds-accent-wash: #e9ecf7;
+  --ds-on-accent: #ffffff;
+
+  --ds-ok: #2f7d4f;
+  --ds-ok-text: #1f5c38;
+  --ds-ok-wash: #e5f1e8;
+  --ds-warn: #b9770e;
+  --ds-warn-text: #7e5008;
+  --ds-warn-wash: #f8ecd3;
+  --ds-bad: #b3352b;
+  --ds-bad-text: #8e2820;
+  --ds-bad-wash: #f8e5e1;
+  --ds-neutral: #6a6971;
+  --ds-neutral-text: #3c4149;
+  --ds-neutral-wash: #f1f1f2;
+
+  --ds-overlay: rgb(8 9 10 / 0.4);
+  --ds-shadow-float: 0 0 0 1px rgb(8 9 10 / 0.06), 0 8px 32px rgb(8 9 10 / 0.1);
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --ds-bg: #08090a;
+  --ds-surface: #0f1011;
+  --ds-surface-2: #191a1b;
+  --ds-ink: #f7f8f8;
+  --ds-ink-muted: #8a8f98;
+  --ds-line: #23252a;
+  --ds-line-control: #686c74;
+
+  --ds-accent: #8fa8ff;
+  --ds-accent-hover: #7a95f5;
+  --ds-accent-text: #a7baff;
+  --ds-accent-wash: #1c2236;
+  --ds-on-accent: #14181f;
+
+  --ds-ok: #5fbf86;
+  --ds-ok-text: #86d9a6;
+  --ds-ok-wash: #17301f;
+  --ds-warn: #dda03a;
+  --ds-warn-text: #f0be6e;
+  --ds-warn-wash: #33280f;
+  --ds-bad: #e8786c;
+  --ds-bad-text: #ffa79e;
+  --ds-bad-wash: #3a1d1b;
+  --ds-neutral: #8a8f98;
+  --ds-neutral-text: #d0d6e0;
+  --ds-neutral-wash: #191a1b;
+
+  --ds-overlay: rgb(0 0 0 / 0.7);
+  --ds-shadow-float: 0 0 0 1px rgb(255 255 255 / 0.06), 0 7px 32px rgb(0 0 0 / 0.55);
+}
+
+
+
+:root {
+  /* Video / camera surfaces stay dark in both themes */
+  --ds-media-bg: #08090a;
+  --ds-media-ink: #f7f8f8; /* guide outlines and overlays on media */
+
+  /* Typography */
+  /* Inter for all text (ADR 008). The serif and display names stay for existing components and point at Inter. */
+  --ds-font-sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ds-font-serif: var(--ds-font-sans);
+  --ds-font-display: var(--ds-font-sans);
+  --ds-font-features: 'cv01', 'ss03';
+  --ds-w-regular: 400;
+  --ds-w-medium: 510;
+  --ds-w-semibold: 590;
+  --ds-tracking-ui: -0.01em;
+  --ds-tracking-title: -0.012em;
+  --ds-tracking-display: -0.022em;
+  --ds-font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --ds-text-caption: 0.75rem; /* 12 */
+  --ds-text-dense: 0.8125rem; /* 13 */
+  --ds-text-small: 0.875rem; /* 14 */
+  --ds-text-body: 0.9375rem; /* 15 */
+  --ds-text-lead: 1.0625rem; /* 17 */
+  --ds-text-panel: 1.25rem; /* 20 */
+  --ds-text-page: 1.5rem; /* 24 */
+  --ds-text-display: 2.75rem; /* 44 */
+  --ds-text-display-lg: 3.5rem; /* 56 */
+
+  --ds-leading-caption: 1rem;
+  --ds-leading-dense: 1.25rem;
+  --ds-leading-body: 1.5rem;
+  --ds-leading-lead: 1.625rem;
+  --ds-leading-panel: 1.75rem;
+  --ds-leading-page: 2rem;
+
+  /* Space (4px base) */
+  --ds-s-0: 0.125rem;
+  --ds-s-1: 0.25rem;
+  --ds-s-2: 0.5rem;
+  --ds-s-3: 0.75rem;
+  --ds-s-4: 1rem;
+  --ds-s-5: 1.25rem;
+  --ds-s-6: 1.5rem;
+  --ds-s-8: 2rem;
+  --ds-s-10: 2.5rem;
+  --ds-s-14: 3.5rem;
+  --ds-s-20: 5rem;
+
+  /* Shape — by role, not one radius for everything */
+  --ds-r-control: 6px;
+  --ds-r-panel: 8px;
+  --ds-r-doc: 12px;
+  --ds-r-pill: 999px;
+
+  /* Density */
+  --ds-control-h: 1.75rem; /* 28 */
+  --ds-control-h-lg: 2rem; /* 32 */
+  --ds-row-h: 2.75rem; /* 44: list and table rows */
+  --ds-nav-row-h: 1.75rem; /* 28: sidebar rows */
+  --ds-nav-w: 14rem; /* 224 */
+  --ds-nav-w-collapsed: 3.5rem; /* 56 */
+  --ds-topbar-h: 2.75rem; /* 44 */
+  --ds-page-max: 80rem; /* 1280: header, filters and content share one column so their edges line up */
+  --ds-detail-w: 27.5rem; /* 440 */
+
+  /* Motion */
+  --ds-dur: 100ms; /* hover, press */
+  --ds-dur-slow: 250ms; /* panels, menus, dialogs */
+  --ds-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94); /* ease-out-quad */
+
+  /* Layering */
+  --ds-z-sticky: 10;
+  --ds-z-menu: 20;
+  --ds-z-dialog: 30;
+  --ds-z-toast: 40;
+}
+
+/* Touch screens (phones, the capture pages): controls grow to a 40px target. */
+@media (pointer: coarse) {
+  :root {
+    --ds-control-h: 2.5rem;
+    --ds-control-h-lg: 2.75rem;
+    --ds-nav-row-h: 2.5rem;
+  }
+}
