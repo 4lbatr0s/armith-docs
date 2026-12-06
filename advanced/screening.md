@@ -1,3 +1,7 @@
+---
+description: "Optional AML, sanctions and PEP screening after the ID check, and re-screening of approved people."
+---
+
 # Advanced: Screening (AML / Sanctions / PEP)
 
 Optional post-ID step. When `requireAml` is on, extracted identity (name, DOB, nationality) is screened; results persist on the profile and can block or route to review.

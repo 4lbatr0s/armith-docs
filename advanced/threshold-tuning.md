@@ -1,3 +1,7 @@
+---
+description: "Change verification thresholds one key at a time, measure, and keep what works. Includes guardrails and the two face-match scales."
+---
+
 # Advanced: Threshold Tuning
 
 > You probably don't need this. Start with the `balanced` preset ([Configuration →](/reference/configuration)). Come here only when metrics show a systematic problem.

@@ -1,3 +1,7 @@
+---
+description: "Run verification in the background for batches, or to keep request handling apart from processing. Sync is the default."
+---
+
 # Advanced: Async Verification
 
 Default is **synchronous** (result in response, ~2–4 s/checkpoint). Use async for batches, multi-LLM routing, or to decouple request handling from processing. (Hosted capture uses async internally.)

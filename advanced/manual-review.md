@@ -1,3 +1,7 @@
+---
+description: "How a case reaches manual review, how long a reviewer has, and how the decision comes back to you."
+---
+
 # Advanced: Manual Review
 
 Profiles land in `UNDER_REVIEW` via auto-escalation (warnings ≥ `maxWarningCount` def. 3, risk > `riskScoreCeiling` def. 55, borderline bands) or admin enqueue. Webhook: `verification.manual_review_queued`; decision fires `verification.manual_review_resolved`.

@@ -1,3 +1,7 @@
+---
+description: "Find out whether a failure is your integration or the data: repeat the same flow with a sandbox key and a scenario."
+---
+
 # Debugging Guide
 
 ## 1. Reproduce in Sandbox First

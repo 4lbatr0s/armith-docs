@@ -1,3 +1,7 @@
+---
+description: "Test every outcome with a sandbox key and a scenario, without quota or real documents."
+---
+
 # Sandbox Testing
 
 Test without LLM calls or quota. Use a **Sandbox** key (`ak_test_...`, Dashboard → Integrations → API Keys) + `sandboxScenario` on `id-check` / `selfie-check`. Any image URL works — no upload needed.

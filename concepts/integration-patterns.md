@@ -1,3 +1,7 @@
+---
+description: "Pick the right integration: REST API, hosted capture or the mobile SDK, based on your stack and how much UI you want to build."
+---
+
 # Integration Patterns — Choose Your Path
 
 A decision guide to pick the right Armith integration for your stack.

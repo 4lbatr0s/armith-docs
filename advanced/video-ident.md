@@ -1,3 +1,7 @@
+---
+description: "Live video identification with a human or AI answerer. On hold: do not rely on it for a regulator's live-video rule."
+---
+
 # Advanced: Video Ident
 
 ::: warning On hold

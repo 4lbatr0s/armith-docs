@@ -1,3 +1,7 @@
+---
+description: "Short definitions of the terms used across the Armith docs: profile, checkpoint, session, capture token and more."
+---
+
 # Terminology Glossary
 
 Quick reference for Armith-specific terms.

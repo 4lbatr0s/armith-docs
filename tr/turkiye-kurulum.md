@@ -1,3 +1,7 @@
+---
+description: "Türkiye için kurulum: ödeme ve kripto kuruluşlarına yönelik taslak düzenleme profilleri ve TC Kimlik kontrolü."
+---
+
 # Türkiye için kurulum rehberi
 
 ::: warning Taslak çeviri ve taslak profil

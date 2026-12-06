@@ -1,3 +1,7 @@
+---
+description: "A backend-to-backend integration in five steps: key, upload, ID check, selfie check and result."
+---
+
 # REST API — Get Started
 
 Complete backend-to-backend integration in 5 steps.

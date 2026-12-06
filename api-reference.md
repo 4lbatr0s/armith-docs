@@ -1,5 +1,6 @@
 ---
 outline: deep
+description: "The endpoints you call with an API key or a capture token, how each one authenticates, and a request tester."
 ---
 
 # REST API Reference
@@ -35,7 +36,7 @@ The endpoints you call with an API key or a capture token, how each one authenti
   </a>
 </div>
 
-This page lists the API you call with an API key or a capture token. The dashboard has its own sign-in API, which is not part of the public API. Video Ident and KYB are not in the public API yet: see [Feature status](/concepts/feature-status).
+This page lists the API you call with an API key or a capture token. The dashboard has its own sign-in API, which is not part of the public API: a few guides show a call to it for a signed-in team member (with a short-lived session token). Those calls are not available with an API key and can change without notice. Video Ident and KYB are not in the public API yet: see [Feature status](/concepts/feature-status).
 
 ## Authentication modes
 

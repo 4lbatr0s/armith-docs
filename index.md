@@ -1,5 +1,6 @@
 ---
 outline: [2, 3]
+description: "Verify ID documents and selfies with the REST API, hosted capture pages or the React Native SDK, and get results by webhook."
 ---
 
 <span class="armith-kicker">Identity verification API</span>
@@ -71,16 +72,14 @@ const appUrl = import.meta.env.VITE_APP_URL || 'https://armith.onrender.com';
 
 ## Capabilities
 
-- ID + selfie verification (Groq vision + deterministic server rules; production face-match/PAD via vendor biometrics)
-- Separate **Video Ident** product (`/v/start`) — fail-closed, agent-required by default
-- Preflight quality gates (blur, adversarial, face) before any LLM call
-- Hosted capture pages (`/w/start`, `/m/start`) + React Native SDK
-- Webhooks with HMAC signing + multi-endpoint fan-out
-- KYB entity records (manual, preview), AML/sanctions/PEP screening, eID NFC (preview)
-- Async (BullMQ) processing, sandbox fixtures, manual review queue
-- Configurable thresholds + presets (`strict` / `balanced` / `lenient`), GDPR tooling
+- ID document and selfie verification: reading, face match, liveness, and server-side rules ([how it works](/concepts/how-it-works))
+- Preflight quality checks (blur, tampering, face) before anything is read
+- Hosted capture pages and a React Native SDK
+- Webhooks with HMAC signing
+- AML, sanctions and PEP screening
+- Policy rules, manual review, and an audit trail you can export
 
-Roadmap: official web SDK widget, more country validators, enhanced liveness, passport/residence-permit detection.
+Some features are still in Beta, experimental or on hold. Check [Feature status](/concepts/feature-status) before you plan around one. Ready to go live? Use the [go-live checklist](/go-live).
 
 ## Suggested reading order
 
@@ -89,4 +88,4 @@ Roadmap: official web SDK widget, more country validators, enhanced liveness, pa
 3. Guide for your path: [REST](/guides/rest-api/get-started) · [Hosted](/guides/hosted-capture/get-started) · [Mobile](/guides/mobile-sdk/get-started)
 4. [Webhooks](/guides/webhooks/get-started) — real-time results
 5. [Authentication](/reference/authentication) · [Status Codes](/reference/status-codes) · [Sandbox](/reference/sandbox-testing)
-6. [Troubleshooting](/troubleshooting/common-errors) when something breaks; [Advanced](/advanced/threshold-tuning) only when tuning
+6. [Troubleshooting](/troubleshooting/common-errors) when something breaks; [Concepts](/concepts/how-it-works) for the deeper pages

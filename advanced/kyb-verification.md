@@ -1,3 +1,7 @@
+---
+description: "KYB entity records are manual only, with no automated document check. Experimental: not for production."
+---
+
 # Advanced: KYB (Business Verification)
 
 ::: warning Experimental

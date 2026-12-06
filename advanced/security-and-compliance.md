@@ -1,3 +1,7 @@
+---
+description: "What Armith does with personal data, where it goes, who is responsible for what, and the regulatory notes. Not legal advice."
+---
+
 # Security and compliance
 
 What Armith does with personal data, and what a regulated customer needs to know. This page is a technical description, not legal advice.

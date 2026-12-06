@@ -1,3 +1,7 @@
+---
+description: "Write plain rules that hold a case for review or reject it. Rules only make an outcome stricter; they never approve."
+---
+
 # Advanced: Policy rules
 
 Rules let you say, in plain terms, "when a case looks like this, hold it for review or reject it". They sit in a

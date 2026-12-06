@@ -1,3 +1,7 @@
+---
+description: "Everything about POST /kyc/id-check: request, response, statuses and errors."
+---
+
 # Verify ID — REST API
 
 Complete reference for `POST /kyc/id-check`.

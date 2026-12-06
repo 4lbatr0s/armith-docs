@@ -1,3 +1,7 @@
+---
+description: "Export and erase one person's verification data to answer access and deletion requests (GDPR, KVKK), and how stored media is kept."
+---
+
 # Advanced: Data subject rights
 
 Armith lets a tenant administrator export and erase one person's verification data, to answer access and deletion requests (GDPR, KVKK). Both operations are in the dashboard API (`/admin/data-subject/…`), need an **admin** role (organisation admin or owner inside an organisation) and are written to the audit log with the person who acted.

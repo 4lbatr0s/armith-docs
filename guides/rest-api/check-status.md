@@ -1,3 +1,7 @@
+---
+description: "Poll GET /kyc/status/:profileId for progress and the final result, and when to use a webhook instead."
+---
+
 # Check Status — REST API
 
 Polling `GET /kyc/status/:profileId` for verification progress and final result.

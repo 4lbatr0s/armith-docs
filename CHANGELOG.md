@@ -1,3 +1,7 @@
+---
+description: "Changes that affect people who use the Armith API, the dashboard or the hosted pages, newest first."
+---
+
 # Changelog
 
 Changes that affect people who use the Armith API, the dashboard or the hosted pages. The API version is in `public/openapi.yaml` (now 1.2.0). Dates are UTC.

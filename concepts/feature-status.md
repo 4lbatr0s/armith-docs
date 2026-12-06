@@ -1,3 +1,7 @@
+---
+description: "What is Stable, Beta, experimental or on hold in Armith today. Read it before you plan an integration."
+---
+
 # Feature status
 
 | Area | Status |

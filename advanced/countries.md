@@ -1,3 +1,7 @@
+---
+description: "Which countries Armith reads today, how country rules plug in next to the generic ICAO 9303 path, and how to add one."
+---
+
 # Advanced: Countries
 
 Armith is country independent. Nothing in the core assumes one country: country rules are plugins that sit next to a generic ICAO 9303 path.

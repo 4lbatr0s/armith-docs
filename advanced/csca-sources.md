@@ -1,3 +1,7 @@
+---
+description: "Passive Authentication needs each country's CSCA certificates. Armith ships none: where to get them, the file formats and how to load them."
+---
+
 # Getting CSCA certificates
 
 Passive Authentication needs the **Country Signing CA (CSCA)** certificates of the countries whose documents you accept. Armith ships none. This page shows where to get them, how to check them and how to load them. See [eID NFC](/advanced/eid-nfc) for what the server does with them.

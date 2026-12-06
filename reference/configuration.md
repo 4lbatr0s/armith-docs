@@ -1,3 +1,7 @@
+---
+description: "Defaults work for most tenants. Change thresholds and options in Settings, with presets for common setups."
+---
+
 # Configuration (Thresholds, Presets, Rules)
 
 Defaults work for most tenants. Change only what you need: **Admin → Settings** for common keys, `PATCH /config` for advanced, presets for one-click bundles.
