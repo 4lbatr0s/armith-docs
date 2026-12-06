@@ -1,8 +1,17 @@
 <script setup>
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
 import { PLAYGROUND_ENDPOINTS, PLAYGROUND_TAG_ORDER } from '../../playground-endpoints.js';
 
-const baseUrl = ref(import.meta.env.VITE_BACKEND_URL || 'https://armith-backend-live.onrender.com');
+// Only these hosts can receive a key from this page. A free text field would let a pasted link or a
+// typo send a key to any server. Add a host here only when it exists and answers.
+const SANDBOX_URL = import.meta.env.VITE_BACKEND_URL || 'https://armith-backend-live.onrender.com';
+const BASE_URLS = [{ label: 'Sandbox', value: SANDBOX_URL }];
+const baseUrl = ref(SANDBOX_URL);
+// Another site must not show this form inside a frame (clickjacking on a form that takes a key).
+const framed = ref(false);
+onMounted(() => {
+  framed.value = window.top !== window.self;
+});
 const apiKey = ref('');
 const bearerToken = ref('');
 const selectedId = ref(PLAYGROUND_ENDPOINTS[0].id);
@@ -103,6 +112,29 @@ function authNote(ep) {
   return 'Use x-api-key (recommended) or Authorization Bearer ak_live_… for API keys. Use Bearer with a Clerk JWT for dashboard session.';
 }
 
+const shq = (text) => `'${String(text).replace(/'/g, `'\\''`)}'`;
+const curlCommand = computed(() => {
+  const base = baseUrl.value.replace(/\/+$/, '');
+  const p = pathField.value.startsWith('/') ? pathField.value : `/${pathField.value}`;
+  const m = method.value.toUpperCase();
+  // The real key is never written into the command: it reads it from an environment variable.
+  const lines = [`curl -X ${m} ${shq(base + p)}`, `  -H "x-api-key: $ARMITH_API_KEY"`];
+  if (!['GET', 'HEAD'].includes(m) && body.value.trim()) {
+    lines.push(`  -H 'Content-Type: application/json'`, `  -d ${shq(body.value)}`);
+  }
+  return lines.join(' \\\n');
+});
+const copied = ref(false);
+async function copyCurl() {
+  try {
+    await navigator.clipboard.writeText(curlCommand.value);
+    copied.value = true;
+    setTimeout(() => (copied.value = false), 1600);
+  } catch {
+    copied.value = false;
+  }
+}
+
 function pickEndpoint(ep) {
   selectedId.value = ep.id;
 }
@@ -144,7 +176,8 @@ async function sendRequest() {
     const hasBody = !['GET', 'HEAD'].includes(m) && body.value.trim().length > 0;
     if (hasBody) headers['Content-Type'] = 'application/json';
 
-    const init = { method: m, headers };
+    // No cookies, no cache, no referrer, no redirects: the key goes to this host only.
+    const init = { method: m, headers, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', redirect: 'error' };
     if (hasBody) init.body = body.value;
 
     const res = await fetch(url, init);
@@ -165,7 +198,10 @@ async function sendRequest() {
 </script>
 
 <template>
-  <div class="api-playground-root">
+  <p v-if="framed" class="api-playground-auth-hint">
+    For your safety, this tester does not run inside another page. Open it directly on the Armith docs site.
+  </p>
+  <div v-else class="api-playground-root">
     <section class="api-playground-panel">
       <h3 class="api-playground-heading">Credentials</h3>
       <div class="api-playground-grid-2">
@@ -180,8 +216,11 @@ async function sendRequest() {
       </div>
       <label class="api-playground-field">
         <span>Base URL</span>
-        <input v-model="baseUrl" type="text" spellcheck="false" />
+        <select v-model="baseUrl" class="api-playground-select">
+          <option v-for="b in BASE_URLS" :key="b.value" :value="b.value">{{ b.label }}: {{ b.value }}</option>
+        </select>
       </label>
+      <p class="api-playground-auth-hint">Use test keys (<code>ak_test_…</code>) only. Keys stay in this tab and are never stored.</p>
     </section>
 
     <div class="api-playground-layout">
@@ -256,9 +295,12 @@ async function sendRequest() {
             ></textarea>
           </label>
 
-          <button type="button" class="armith-btn-primary api-playground-send" :disabled="loading" @click="sendRequest">
-            {{ loading ? 'Sending…' : 'Send request' }}
-          </button>
+          <div class="api-playground-actions">
+            <button type="button" class="armith-btn-primary api-playground-send" :disabled="loading" @click="sendRequest">
+              {{ loading ? 'Sending…' : 'Send request' }}
+            </button>
+            <button type="button" class="api-playground-tab" @click="copyCurl">{{ copied ? 'Copied' : 'Copy as curl' }}</button>
+          </div>
         </section>
 
         <section class="api-playground-panel api-playground-panel-dark">

@@ -18,6 +18,27 @@ npm run docs:build
 npm run docs:preview
 ```
 
+## Deploy (Render static site)
+
+Every commit to `main` goes live. Open a pull request first: the `docs` workflow builds the site and runs the SEO check, and a dead internal link stops the build.
+
+Render settings (dashboard, static site `armith-docs-standalone`):
+- Build command: `npm ci && npm run docs:build`. Publish directory: `.vitepress/dist`. Node 22 (`.node-version`).
+- Pull request previews: on.
+- Headers (Render sets response headers only in the dashboard, under **Headers**, path `/*`):
+
+| Header | Value |
+|---|---|
+| `Content-Security-Policy` | `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://armith-backend-live.onrender.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` |
+| `Referrer-Policy` | `no-referrer` |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=()` |
+| `X-Content-Type-Options` | `nosniff` |
+| `X-Frame-Options` | `DENY` |
+
+Each page also carries the CSP (without `frame-ancestors`) and the referrer policy in a `<meta>` tag, so they hold even before the dashboard headers are set. The REST tester refuses to run inside a frame.
+
+Security reports: `public/.well-known/security.txt` (RFC 9116). Renew its `Expires` line every year.
+
 ## Design
 
 The docs use the Armith app's design language (`armith/frontend/DESIGN.md`): Inter and IBM Plex Mono self-hosted in `public/fonts/`, colours and sizes from `.vitepress/theme/armith-tokens.css` (a copy of the app's `tokens.css`; keep the two in step), and `.vitepress/theme/armith-docs.css` maps them onto VitePress. Light and dark follow VitePress's toggle.

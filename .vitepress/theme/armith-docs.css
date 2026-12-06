@@ -1031,3 +1031,14 @@ html.dark .vp-doc a:hover {
   padding-top: 0;
   border-top: 0;
 }
+
+.api-playground-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-s-3);
+  margin-top: var(--ds-s-1);
+}
+.api-playground-actions .api-playground-send {
+  margin-top: 0;
+}

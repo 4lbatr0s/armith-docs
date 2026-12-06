@@ -10,7 +10,7 @@ Quick endpoint scanning, auth expectations, and a live request runner.
   <div>
     <p class="armith-api-hero-title">Base URLs</p>
     <code>Sandbox: https://armith-backend-live.onrender.com</code><br />
-    <code>Production: https://api.armith.com</code>
+    <span style="font-size: 0.8rem">Production: your own host, given when your account goes live.</span>
   </div>
   <div>
     <p class="armith-api-hero-title">Spec</p>
