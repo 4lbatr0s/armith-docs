@@ -1,3 +1,7 @@
+---
+description: "The verification pipeline in one picture: checks on the photo, reading the document, face match, rules and the final status."
+---
+
 # How Armith KYC Works
 
 A high-level mental model of the verification pipeline.

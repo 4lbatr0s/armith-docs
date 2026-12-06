@@ -1,3 +1,7 @@
+---
+description: "There is no monthly minimum and no contract. How usage is counted and where to find the current price list."
+---
+
 # Pricing and billing rules
 
 There is no monthly minimum and no contract. The current price list is on the pricing page in the dashboard; this page explains how usage is counted.

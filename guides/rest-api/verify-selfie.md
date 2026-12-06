@@ -1,3 +1,7 @@
+---
+description: "Everything about POST /kyc/selfie-check: request, response, liveness, face match and errors."
+---
+
 # Verify Selfie — REST API
 
 Complete reference for `POST /kyc/selfie-check`.

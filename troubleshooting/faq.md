@@ -1,3 +1,7 @@
+---
+description: "Short answers: which integration to pick, how retries and limits work, and where results come from."
+---
+
 # FAQ
 
 **Which integration should I pick?** Custom UI/any language → REST API · web app, fastest → Hosted Capture · React Native → Mobile SDK. ([Decision guide →](/concepts/integration-patterns))

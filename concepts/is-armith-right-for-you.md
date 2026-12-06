@@ -1,3 +1,7 @@
+---
+description: "Armith is built for small regulated firms. Where it fits, where it does not, and what it does not claim."
+---
+
 # Is Armith right for you?
 
 Armith is built for **small regulated firms**: crypto and payment companies in Türkiye, and small fintech and marketplaces in the EU. It is run by a small team, and this page says plainly where it fits and where it does not. It makes no claims about other vendors. Check any vendor against your own regulator's text.

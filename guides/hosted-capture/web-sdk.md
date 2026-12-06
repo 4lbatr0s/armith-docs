@@ -1,3 +1,7 @@
+---
+description: "The browser helper for hosted capture: it opens the flow in a popup or this tab, receives the result and checks the state."
+---
+
 # Web SDK (`@armith/web`)
 
 The browser half of [hosted capture](/guides/hosted-capture/get-started). It opens the hosted flow in a popup (or this tab),

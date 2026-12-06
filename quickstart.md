@@ -1,3 +1,7 @@
+---
+description: "Choose an integration path and make your first verification in about five minutes."
+---
+
 # Quickstart — Get Verified in 5 Minutes
 
 Choose your integration path and follow the steps. Each path takes ~5 minutes.

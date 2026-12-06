@@ -1,3 +1,7 @@
+---
+description: "Get verification results by webhook instead of polling: create a signing key and an endpoint, then verify each delivery."
+---
+
 # Webhooks — Get Started
 
 Get real-time verification results instead of polling. Armith sends HTTPS POST on terminal and review events.

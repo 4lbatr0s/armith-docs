@@ -1,3 +1,7 @@
+---
+description: "The statuses a check or a profile can have, how errors are shaped, and the code families."
+---
+
 # Status Codes & Errors
 
 ## Statuses

@@ -1,3 +1,7 @@
+---
+description: "File rules, the upload flow and how to send more than one image."
+---
+
 # Upload Images — REST API
 
 Details on file requirements, upload flow, and multiple images.

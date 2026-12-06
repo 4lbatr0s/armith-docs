@@ -1,3 +1,7 @@
+---
+description: "Read ID documents without sending anything to a third-party AI provider. What it can and cannot judge."
+---
+
 # Advanced: Sovereign mode
 
 ::: info Beta

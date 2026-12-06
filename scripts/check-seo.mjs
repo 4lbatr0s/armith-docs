@@ -20,6 +20,9 @@ for (const file of pages) {
   if (count(/<link rel="canonical"/g) !== 1) fail(`${rel}: canonical count ${count(/<link rel="canonical"/g)}`);
   if (count(/property="og:title"/g) !== 1) fail(`${rel}: og:title count ${count(/property="og:title"/g)}`);
   if (count(/property="og:description"/g) !== 1) fail(`${rel}: og:description count ${count(/property="og:description"/g)}`);
+  // A page without its own description falls back to the site default: that shows in search results and link previews.
+  const desc = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1];
+  if (!desc || desc.startsWith('Verify ID documents and selfies via REST, hosted capture')) fail(`${rel}: no description of its own`);
   const canonical = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
   const expected = rel === 'index.html' ? `${HOST}/` : rel.endsWith('/index.html') ? `${HOST}/${rel.slice(0, -'index.html'.length)}` : `${HOST}/${rel.replace(/\.html$/, '')}`;
   if (canonical !== expected) fail(`${rel}: canonical ${canonical} expected ${expected}`);

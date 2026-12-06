@@ -1,3 +1,7 @@
+---
+description: "How the webhook signature works, code to check it in Node and Python, every event and the retry rules."
+---
+
 # Webhooks — Verify Signatures & Event Reference
 
 ## Signature Model

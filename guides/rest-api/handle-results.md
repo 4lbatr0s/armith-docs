@@ -1,3 +1,7 @@
+---
+description: "What to show the applicant and when to retry for each verification outcome."
+---
+
 # Handle Results — REST API
 
 User-facing messages and retry logic for each verification outcome.

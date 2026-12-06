@@ -1,3 +1,7 @@
+---
+description: "En kısa yol: barındırılan yakalama bağlantısı. Başvuran kimliğini ve selfie'sini çeker, siz sonucu API veya webhook ile alırsınız."
+---
+
 # Hızlı başlangıç (Türkçe)
 
 ::: warning Taslak çeviri

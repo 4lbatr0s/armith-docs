@@ -1,3 +1,7 @@
+---
+description: "Let Armith host the ID and selfie pages. You create a session, send the person to the link and get the result back."
+---
+
 # Hosted Capture — Get Started
 
 Let Armith host the ID + selfie UI. You create a session, redirect the user, get the result back. No capture UI to build.

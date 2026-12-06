@@ -1,3 +1,7 @@
+---
+description: "Armith: uzaktan kimlik doğrulama (KYC) için kimlik, selfie, canlılık, NFC çip, tarama ve denetim kaydı tek API'de. Türkçe özet."
+---
+
 # Armith: Türkçe özet
 
 ::: warning Taslak çeviri

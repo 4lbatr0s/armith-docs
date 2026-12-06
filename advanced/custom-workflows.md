@@ -1,3 +1,7 @@
+---
+description: "Order the verification steps for your tenant with a workflow. Set up from the dashboard or with a session-token call."
+---
+
 # Advanced: Custom Workflows
 
 Order verification steps per tenant with `PUT /admin/workflows` (Clerk auth, `admin` role). This is an upsert keyed by `workflowId`:

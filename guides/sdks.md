@@ -1,3 +1,7 @@
+---
+description: "Thin Node and Python clients for the REST API: safe retries, typed errors and webhook signature checks."
+---
+
 # Server SDKs (Node and Python)
 
 Thin server-side clients for the REST API. They add what every integration needs and often gets wrong: safe retries,

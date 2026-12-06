@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitepress';
+import { buildLlms } from '../scripts/llms.mjs';
 
 const HOSTNAME = 'https://armith-docs-standalone.onrender.com';
 const SITE_TITLE = 'Armith Docs';
@@ -40,6 +41,7 @@ export default defineConfig({
       ['meta', { 'http-equiv': 'Content-Security-Policy', content: CSP }],
       ['meta', { name: 'referrer', content: 'no-referrer' }],
       ['link', { rel: 'canonical', href: url }],
+      ['link', { rel: 'alternate', type: 'text/markdown', href: `${pageUrl(pageData.relativePath).replace(/\/$/, '/index')}.md` }],
       ['meta', { property: 'og:url', content: url }],
       ['meta', { property: 'og:title', content: title }],
       ['meta', { property: 'og:description', content: description }],
@@ -61,9 +63,13 @@ export default defineConfig({
     }
     return head;
   },
+  buildEnd(siteConfig) {
+    const r = buildLlms({ srcDir: siteConfig.srcDir, outDir: siteConfig.outDir, sidebar: siteConfig.site.themeConfig.sidebar, host: HOSTNAME });
+    console.log(`llms: ${r.pages} Markdown pages copied, ${r.indexed} in llms.txt`);
+  },
   appearance: true,
   cleanUrls: true,
-  srcExclude: ['archive/**'],
+  srcExclude: ['README.md'],
   lastUpdated: true,
   sitemap: {
     hostname: 'https://armith-docs-standalone.onrender.com'
@@ -76,129 +82,166 @@ export default defineConfig({
     ['meta', { name: 'twitter:card', content: 'summary' }],
     ['link', { rel: 'preload', href: '/fonts/inter-latin-opsz-normal.woff2', as: 'font', type: 'font/woff2', crossorigin: '' }]
   ],
+  locales: {
+    root: { label: 'English', lang: 'en-US' },
+    tr: {
+      label: 'Türkçe',
+      lang: 'tr-TR',
+      link: '/tr/',
+      themeConfig: {
+        nav: [
+          { text: 'Genel bakış', link: '/tr/' },
+          { text: 'Hızlı başlangıç', link: '/tr/hizli-baslangic' },
+          { text: 'Türkiye kurulum', link: '/tr/turkiye-kurulum' },
+          { text: 'English docs', link: '/' }
+        ],
+        outline: { level: [2, 3], label: 'Bu sayfada' },
+        docFooter: { prev: 'Önceki sayfa', next: 'Sonraki sayfa' },
+        lastUpdated: { text: 'Son güncelleme' },
+        editLink: { pattern: 'https://github.com/4lbatr0s/armith-docs/edit/main/:path', text: 'Bu sayfayı GitHub’da düzenle' },
+        returnToTopLabel: 'Başa dön',
+        sidebarMenuLabel: 'Menü',
+        darkModeSwitchLabel: 'Görünüm',
+        langMenuLabel: 'Dil'
+      }
+    }
+  },
   themeConfig: {
     logo: '/logo.svg',
     siteTitle: 'Armith Docs',
     nav: [
-      { text: 'Overview', link: '/' },
-      { text: 'Quickstart', link: '/quickstart' },
-      { text: 'Trust', link: '/advanced/data-subject-rights' },
-      { text: 'Webhooks', link: '/guides/webhooks/get-started' },
-      { text: 'REST API Playground', link: '/api-reference' }
-    ],
-    search: {
-      provider: 'local'
-    },
-    editLink: {
-      pattern: 'https://github.com/4lbatr0s/armith-docs/edit/main/:path',
-      text: 'Edit this page on GitHub'
-    },
-    lastUpdated: {
-      text: 'Last updated'
-    },
-    outline: {
-      level: [2, 3],
-      label: 'On this page'
-    },
-    docFooter: {
-      prev: 'Previous page',
-      next: 'Next page'
-    },
-    socialLinks: [
-      { icon: 'github', link: 'https://github.com/4lbatr0s/armith-docs' }
-    ],
-    footer: {
-      message: 'Armith — API-first identity verification.',
-      copyright: 'Copyright © 2026 Armith'
-    },
-    sidebar: [
+      { text: 'Guides', link: '/quickstart', activeMatch: '^/(quickstart|go-live|guides/rest-api|guides/hosted-capture|guides/mobile-sdk|guides/sdks|concepts)' },
+      { text: 'API reference', link: '/api-reference', activeMatch: '^/(api-reference|reference/)' },
+      { text: 'Webhooks', link: '/guides/webhooks/get-started', activeMatch: '^/guides/webhooks' },
+      { text: 'Changelog', link: '/CHANGELOG' },
       {
-        text: 'Start Here',
+        text: 'More',
         items: [
-          { text: 'Overview', link: '/' },
-          { text: 'Quickstart (5 min)', link: '/quickstart' },
           { text: 'Pricing and billing', link: '/pricing' },
-          { text: 'Türkçe özet', link: '/tr/' },
-          { text: 'Türkiye kurulum rehberi', link: '/tr/turkiye-kurulum' },
-          { text: 'How It Works', link: '/concepts/how-it-works' },
-          { text: 'Is Armith right for you?', link: '/concepts/is-armith-right-for-you' },
-          { text: 'Feature status', link: '/concepts/feature-status' },
-          { text: 'Choose Your Path', link: '/concepts/integration-patterns' },
-          { text: 'Glossary', link: '/concepts/terminology' }
-        ]
-      },
-      {
-        text: 'Guides',
-        collapsed: true,
-        items: [
-          { text: 'REST API — Get Started', link: '/guides/rest-api/get-started' },
-          { text: 'REST API — Upload Images', link: '/guides/rest-api/upload-images' },
-          { text: 'REST API — Verify ID', link: '/guides/rest-api/verify-id' },
-          { text: 'REST API — Verify Selfie', link: '/guides/rest-api/verify-selfie' },
-          { text: 'REST API — Verify Video Ident', link: '/guides/rest-api/verify-videocall' },
-          { text: 'REST API — Check Status', link: '/guides/rest-api/check-status' },
-          { text: 'REST API — Handle Results', link: '/guides/rest-api/handle-results' },
-          { text: 'Hosted Capture', link: '/guides/hosted-capture/get-started' },
-          { text: 'Web SDK', link: '/guides/hosted-capture/web-sdk' },
-          { text: 'Mobile SDK', link: '/guides/mobile-sdk/get-started' },
-          { text: 'Webhooks', link: '/guides/webhooks/get-started' },
-          { text: 'Server SDKs', link: '/guides/sdks' },
-          { text: 'Webhook Signatures & Events', link: '/guides/webhooks/verify-signatures' }
-        ]
-      },
-      {
-        text: 'Reference',
-        collapsed: true,
-        items: [
-          { text: 'Authentication', link: '/reference/authentication' },
-          { text: 'Status Codes & Errors', link: '/reference/status-codes' },
-          { text: 'Configuration', link: '/reference/configuration' },
-          { text: 'Sandbox Testing', link: '/reference/sandbox-testing' },
-          { text: 'Limits & Quotas', link: '/reference/limits-and-quotas' },
-          { text: 'REST API Playground', link: '/api-reference' }
-        ]
-      },
-      {
-        text: 'Advanced',
-        collapsed: true,
-        items: [
-          { text: 'Threshold Tuning', link: '/advanced/threshold-tuning' },
-          { text: 'Custom Workflows', link: '/advanced/custom-workflows' },
-          { text: 'Async Verification', link: '/advanced/async-verification' },
-          { text: 'Screening (AML/PEP)', link: '/advanced/screening' },
-          { text: 'eID NFC', link: '/advanced/eid-nfc' },
-          { text: 'CSCA certificates', link: '/advanced/csca-sources' },
-          { text: 'Countries', link: '/advanced/countries' },
-          { text: 'Video Ident', link: '/advanced/video-ident' },
-          { text: 'Sovereign mode', link: '/advanced/sovereign-mode' },
-          { text: 'KYB (Business)', link: '/advanced/kyb-verification' },
-          { text: 'Manual Review', link: '/advanced/manual-review' },
-          { text: 'Data Rights (GDPR)', link: '/advanced/data-subject-rights' },
-          { text: 'Security and compliance', link: '/advanced/security-and-compliance' },
-          { text: 'Audit and four-eyes', link: '/advanced/audit-and-review' },
-          { text: 'Policy rules', link: '/advanced/policy-rules' }
-        ]
-      },
-      {
-        text: 'Learn',
-        collapsed: true,
-        items: [
-          { text: 'TC Kimlik checksum', link: '/learn/tc-kimlik-checksum' },
-          { text: 'TC Kimlik doğrulama (tr)', link: '/tr/tc-kimlik-dogrulama' },
-          { text: 'MRZ check digits', link: '/learn/mrz-check-digits' },
-          { text: 'NFC chip verification', link: '/learn/nfc-id-chip-verification' },
-          { text: 'KYC cost per verification', link: '/learn/kyc-cost-per-verification' }
-        ]
-      },
-      {
-        text: 'Troubleshooting',
-        collapsed: true,
-        items: [
-          { text: 'Common Errors', link: '/troubleshooting/common-errors' },
-          { text: 'FAQ', link: '/troubleshooting/faq' },
-          { text: 'Debugging Guide', link: '/troubleshooting/debugging-guide' }
+          { text: 'Compliance and regions', link: '/advanced/security-and-compliance' },
+          { text: 'Learn: TC Kimlik checksum', link: '/learn/tc-kimlik-checksum' },
+          { text: 'Learn: MRZ check digits', link: '/learn/mrz-check-digits' },
+          { text: 'Learn: NFC chip verification', link: '/learn/nfc-id-chip-verification' },
+          { text: 'Learn: KYC cost per verification', link: '/learn/kyc-cost-per-verification' }
         ]
       }
-    ]
+    ],
+    search: { provider: 'local' },
+    editLink: { pattern: 'https://github.com/4lbatr0s/armith-docs/edit/main/:path', text: 'Edit this page on GitHub' },
+    lastUpdated: { text: 'Last updated' },
+    outline: { level: [2, 3], label: 'On this page' },
+    docFooter: { prev: 'Previous page', next: 'Next page' },
+    socialLinks: [{ icon: 'github', link: 'https://github.com/4lbatr0s/armith-docs' }],
+    footer: { message: 'Armith: API-first identity verification.', copyright: 'Copyright © 2026 Armith' },
+    sidebar: {
+      '/tr/': [
+        {
+          text: 'Türkçe',
+          items: [
+            { text: 'Özet', link: '/tr/' },
+            { text: 'Hızlı başlangıç', link: '/tr/hizli-baslangic' },
+            { text: 'Türkiye kurulum rehberi', link: '/tr/turkiye-kurulum' },
+            { text: 'TC Kimlik doğrulama', link: '/tr/tc-kimlik-dogrulama' }
+          ]
+        }
+      ],
+      '/': [
+        {
+          text: 'Get started',
+          items: [
+            { text: 'Overview', link: '/' },
+            { text: 'Quickstart (5 min)', link: '/quickstart' },
+            { text: 'Choose an integration', link: '/concepts/integration-patterns' },
+            { text: 'Sandbox testing', link: '/reference/sandbox-testing' },
+            { text: 'Go-live checklist', link: '/go-live' },
+            { text: 'Is Armith right for you?', link: '/concepts/is-armith-right-for-you' }
+          ]
+        },
+        {
+          text: 'Integrate',
+          items: [
+            { text: 'REST API: get started', link: '/guides/rest-api/get-started' },
+            { text: 'REST API: upload images', link: '/guides/rest-api/upload-images' },
+            { text: 'REST API: verify ID', link: '/guides/rest-api/verify-id' },
+            { text: 'REST API: verify selfie', link: '/guides/rest-api/verify-selfie' },
+            { text: 'REST API: check status', link: '/guides/rest-api/check-status' },
+            { text: 'REST API: handle results', link: '/guides/rest-api/handle-results' },
+            { text: 'Hosted capture', link: '/guides/hosted-capture/get-started' },
+            { text: 'Web SDK', link: '/guides/hosted-capture/web-sdk' },
+            { text: 'Mobile SDK', link: '/guides/mobile-sdk/get-started' },
+            { text: 'Server SDKs', link: '/guides/sdks' }
+          ]
+        },
+        {
+          text: 'Webhooks',
+          collapsed: true,
+          items: [
+            { text: 'Get started', link: '/guides/webhooks/get-started' },
+            { text: 'Verify signatures and events', link: '/guides/webhooks/verify-signatures' }
+          ]
+        },
+        {
+          text: 'Concepts',
+          collapsed: true,
+          items: [
+            { text: 'How it works', link: '/concepts/how-it-works' },
+            { text: 'Feature status', link: '/concepts/feature-status' },
+            { text: 'Glossary', link: '/concepts/terminology' },
+            { text: 'Policy rules', link: '/advanced/policy-rules' },
+            { text: 'Custom workflows', link: '/advanced/custom-workflows' },
+            { text: 'Threshold tuning', link: '/advanced/threshold-tuning' },
+            { text: 'Async verification', link: '/advanced/async-verification' },
+            { text: 'Manual review', link: '/advanced/manual-review' },
+            { text: 'Audit and four-eyes', link: '/advanced/audit-and-review' },
+            { text: 'Sovereign mode', link: '/advanced/sovereign-mode' }
+          ]
+        },
+        {
+          text: 'Compliance and regions',
+          collapsed: true,
+          items: [
+            { text: 'Security and compliance', link: '/advanced/security-and-compliance' },
+            { text: 'Data rights (GDPR)', link: '/advanced/data-subject-rights' },
+            { text: 'Countries', link: '/advanced/countries' },
+            { text: 'Screening (AML/PEP)', link: '/advanced/screening' },
+            { text: 'eID NFC', link: '/advanced/eid-nfc' },
+            { text: 'CSCA certificates', link: '/advanced/csca-sources' },
+            { text: 'Türkçe özet', link: '/tr/' }
+          ]
+        },
+        {
+          text: 'Reference',
+          collapsed: true,
+          items: [
+            { text: 'API reference and tester', link: '/api-reference' },
+            { text: 'Authentication', link: '/reference/authentication' },
+            { text: 'Status codes', link: '/reference/status-codes' },
+            { text: 'Error codes', link: '/reference/error-codes' },
+            { text: 'Configuration', link: '/reference/configuration' },
+            { text: 'Limits and quotas', link: '/reference/limits-and-quotas' },
+            { text: 'Pricing and billing', link: '/pricing' }
+          ]
+        },
+        {
+          text: 'Help',
+          collapsed: true,
+          items: [
+            { text: 'Common errors', link: '/troubleshooting/common-errors' },
+            { text: 'FAQ', link: '/troubleshooting/faq' },
+            { text: 'Debugging guide', link: '/troubleshooting/debugging-guide' },
+            { text: 'Changelog', link: '/CHANGELOG' }
+          ]
+        },
+        {
+          text: 'Below Beta (not for production)',
+          collapsed: true,
+          items: [
+            { text: 'Video Ident (on hold)', link: '/advanced/video-ident' },
+            { text: 'Video Ident: REST guide', link: '/guides/rest-api/verify-videocall' },
+            { text: 'KYB (experimental)', link: '/advanced/kyb-verification' }
+          ]
+        }
+      ]
+    }
   }
 });

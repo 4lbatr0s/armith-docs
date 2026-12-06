@@ -1,3 +1,7 @@
+---
+description: "Add ID and selfie capture to a React Native app with a headless client and an optional camera screen."
+---
+
 # Mobile SDK — Get Started (React Native)
 
 Native in-app KYC for React Native. Two packages: a headless client + an optional camera UI.

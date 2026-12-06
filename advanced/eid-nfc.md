@@ -1,3 +1,7 @@
+---
+description: "Check the chip in an eID card or passport on the server. Your app reads the chip over NFC and uploads the raw files."
+---
+
 # Advanced: eID NFC Verification
 
 Cryptographic check of the chip in an eID card or passport. Your mobile app reads the chip over NFC and uploads the **raw chip files**; Armith verifies them on the server. Nothing the client says about authenticity is read: `chipAuthenticated`, `sodSignatureValid` and similar flags are refused (`400 CHIP_ATTESTATION_NOT_ACCEPTED`).

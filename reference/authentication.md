@@ -1,3 +1,7 @@
+---
+description: "API keys, capture tokens and the dashboard session: which one to use, idempotency keys, IP allowlists and fixes for auth errors."
+---
+
 # Authentication
 
 Three auth modes. Pick one per request — **never mix**.

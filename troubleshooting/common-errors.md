@@ -1,3 +1,7 @@
+---
+description: "Fixes for the errors you are most likely to meet, grouped by what to do next."
+---
+
 # Troubleshooting: Common Errors
 
 Actionable fixes. For user-facing copy see [Handle Results →](/guides/rest-api/handle-results).

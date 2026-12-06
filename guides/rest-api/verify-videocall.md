@@ -1,3 +1,7 @@
+---
+description: "Video Ident is a separate product from KYC, with its own session, status and recording. On hold."
+---
+
 # Verify Video Ident — REST API
 
 Live recorded video identification is a **separate product** from KYC. KYC is ID + selfie + AML. Video Ident has its own session, status, and recording. Turning it on in Settings does **not** block KYC approval.

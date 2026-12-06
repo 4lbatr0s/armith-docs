@@ -1,3 +1,7 @@
+---
+description: "A tamper-evident audit trail, a one-document audit pack for each case, and optional four-eyes approval for manual review."
+---
+
 # Advanced: Audit, audit packs and four-eyes review
 
 Regulators inspect cases. Armith gives you a tamper-evident audit trail, a one-document audit pack per case, and

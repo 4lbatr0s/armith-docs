@@ -1,3 +1,7 @@
+---
+description: "Request limits, file sizes, the idempotency window and what to do when you reach the free-tier quota."
+---
+
 # Limits & Quotas
 
 | Limit | Value |
