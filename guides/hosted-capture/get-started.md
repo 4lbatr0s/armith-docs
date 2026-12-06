@@ -63,7 +63,7 @@ curl -X POST "https://armith.mountain42.dev/kyc/profiles" \
 ```json
 {
   "profileId": "672a9c2e3f1b2c4d5e6f7890",
-  "redirectUrl": "https://armith.onrender.com/w/start?t=eyJhbGciOi...",
+  "redirectUrl": "https://armith-app.mountain42.dev/w/start?t=eyJhbGciOi...",
   "expiresAt": "2026-06-01T13:00:00Z"
 }
 ```

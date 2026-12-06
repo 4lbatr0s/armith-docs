@@ -10,7 +10,7 @@ description: "Verify ID documents and selfies with the REST API, hosted capture 
 Verify ID documents and selfies via **REST API**, **hosted capture pages**, or the **React Native SDK** — with webhooks for real-time results.
 
 <script setup>
-const appUrl = import.meta.env.VITE_APP_URL || 'https://armith.onrender.com';
+const appUrl = import.meta.env.VITE_APP_URL || 'https://armith-app.mountain42.dev';
 </script>
 
 <p class="armith-cta-row">
@@ -68,7 +68,7 @@ const appUrl = import.meta.env.VITE_APP_URL || 'https://armith.onrender.com';
   </div>
 </div>
 
-**Dashboard:** `https://armith.onrender.com` · Local dev: backend `http://localhost:3001`, dashboard `http://localhost:3000`.
+**Dashboard:** `https://armith-app.mountain42.dev` · Local dev: backend `http://localhost:3001`, dashboard `http://localhost:3000`.
 
 ## Capabilities
 

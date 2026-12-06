@@ -195,7 +195,7 @@ const kyc = new ArmithKyc({
 
 // 1. Your backend creates session, returns redirectUrl
 // 2. Open Armith's hosted capture in WebView or browser
-kyc.openSessionUrl(redirectUrl); // e.g., https://armith.onrender.com/m/start?t=...
+kyc.openSessionUrl(redirectUrl); // e.g., https://armith-app.mountain42.dev/m/start?t=...
 
 // 3. Or use headless SDK with your own camera UI:
 await kyc.startIdVerification({
