@@ -98,7 +98,7 @@ REJECTED    +     (skipped)     =      REJECTED
 | Environment | Base URL | Use For |
 |-------------|----------|---------|
 | **Sandbox** | `https://armith-backend-live.onrender.com` | Testing with `ak_test_` keys (deterministic, no quota) |
-| **Production** | `https://api.armith.com` (or your tenant domain) | Live traffic with `ak_live_` keys |
+| **Production** | Your own host, given when your account goes live | Live traffic with `ak_live_` keys |
 
 ---
 

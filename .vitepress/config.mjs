@@ -2,6 +2,22 @@ import { defineConfig } from 'vitepress';
 
 const HOSTNAME = 'https://armith-docs-standalone.onrender.com';
 const SITE_TITLE = 'Armith Docs';
+const BACKEND = process.env.VITE_BACKEND_URL || 'https://armith-backend-live.onrender.com';
+// A <meta> CSP on every page. Render serves static files and takes response headers only from its
+// dashboard, so this is the part of the policy a page can carry. It limits where a script on this site can
+// send data: this site and the sandbox backend only. frame-ancestors cannot be set from a <meta>: see README, Deploy.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'", // VitePress writes a small inline script for the dark-mode switch
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  `connect-src 'self' ${BACKEND}`,
+  "frame-src 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'"
+].join('; ');
 const SITE_DESCRIPTION = 'Verify ID documents and selfies via REST, hosted capture, or the React Native SDK. HMAC webhooks, sandbox keys, tenant isolation.';
 
 /** Public URL of a page: cleanUrls, and index pages map to their folder. */
@@ -21,6 +37,8 @@ export default defineConfig({
     const title = pageData.frontmatter?.title || pageData.title || SITE_TITLE;
     const description = pageData.frontmatter?.description || pageData.description || SITE_DESCRIPTION;
     const head = [
+      ['meta', { 'http-equiv': 'Content-Security-Policy', content: CSP }],
+      ['meta', { name: 'referrer', content: 'no-referrer' }],
       ['link', { rel: 'canonical', href: url }],
       ['meta', { property: 'og:url', content: url }],
       ['meta', { property: 'og:title', content: title }],

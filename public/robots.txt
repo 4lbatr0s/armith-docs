@@ -1,0 +1,5 @@
+# Armith docs: everything public may be indexed.
+User-agent: *
+Allow: /
+
+Sitemap: https://armith-docs-standalone.onrender.com/sitemap.xml

@@ -63,8 +63,7 @@ const appUrl = import.meta.env.VITE_APP_URL || 'https://armith.onrender.com';
   </div>
   <div>
     <p class="armith-api-hero-title">Production</p>
-    <code>https://api.armith.com</code><br />
-    <span style="font-size: 0.8rem">Use <code>ak_live_</code> keys — or your tenant domain.</span>
+    <span style="font-size: 0.8rem">Your own host, given when your account goes live. Use <code>ak_live_</code> keys. There is no shared production domain yet.</span>
   </div>
 </div>
 

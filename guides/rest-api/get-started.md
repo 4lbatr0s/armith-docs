@@ -18,7 +18,7 @@ Complete backend-to-backend integration in 5 steps.
 | Environment | Base URL |
 |-------------|----------|
 | Sandbox / Shared Dev | `https://armith-backend-live.onrender.com` |
-| Production | `https://api.armith.com` (or your dedicated tenant domain) |
+| Production | Your own host, given when your account goes live. There is no shared production domain yet. |
 
 > Use `ak_test_` keys with sandbox, `ak_live_` keys with production.
 

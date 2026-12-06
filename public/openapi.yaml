@@ -18,8 +18,6 @@ info:
 servers:
   - url: https://armith-backend-live.onrender.com
     description: Sandbox / shared backend
-  - url: https://api.armith.com
-    description: Production (when provisioned)
 tags:
   - name: Health
   - name: Auth
