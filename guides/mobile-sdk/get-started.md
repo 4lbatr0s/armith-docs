@@ -36,7 +36,7 @@ npm install github:armith/kyc-capture
 Your server creates the session — same as hosted capture:
 
 ```bash
-curl -X POST "https://armith-backend-live.onrender.com/kyc/profiles" \
+curl -X POST "https://armith.mountain42.dev/kyc/profiles" \
   -H "x-api-key: ak_live_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -60,7 +60,7 @@ Open the hosted capture in a WebView / browser — no camera code needed:
 ```ts
 import { ArmithKyc } from '@armith/kyc-react-native';
 
-const kyc = new ArmithKyc({ apiBaseUrl: 'https://armith-backend-live.onrender.com' });
+const kyc = new ArmithKyc({ apiBaseUrl: 'https://armith.mountain42.dev' });
 kyc.openSessionUrl(redirectUrl); // parses /m/start, /w/start, or Video Ident /v/start
 ```
 

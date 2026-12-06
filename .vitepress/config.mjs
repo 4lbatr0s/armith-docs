@@ -16,7 +16,7 @@ const apiGroups = (() => {
     items: ops.filter((o) => o.tag === tag).map((o) => ({ text: o.summary || `${o.method} ${o.path}`, link: `/api/${operationId(o)}` }))
   }));
 })();
-const BACKEND = process.env.VITE_BACKEND_URL || 'https://armith-backend-live.onrender.com';
+const BACKEND = process.env.VITE_BACKEND_URL || 'https://armith.mountain42.dev';
 // A <meta> CSP on every page. Render serves static files and takes response headers only from its
 // dashboard, so this is the part of the policy a page can carry. It limits where a script on this site can
 // send data: this site and the sandbox backend only. frame-ancestors cannot be set from a <meta>: see README, Deploy.

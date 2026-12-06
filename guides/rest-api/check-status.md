@@ -11,7 +11,7 @@ Polling `GET /kyc/status/:profileId` for verification progress and final result.
 ## Endpoint
 
 ```
-GET https://armith-backend-live.onrender.com/kyc/status/:profileId
+GET https://armith.mountain42.dev/kyc/status/:profileId
 ```
 
 > Alias: `GET /kyc/sessions/:profileId` (same handler)
@@ -159,7 +159,7 @@ import time
 import requests
 
 def poll_status(profile_id, api_key, max_attempts=30):
-    url = f"https://armith-backend-live.onrender.com/kyc/status/{profile_id}"
+    url = f"https://armith.mountain42.dev/kyc/status/{profile_id}"
     headers = {"x-api-key": api_key}
     
     for attempt in range(max_attempts):

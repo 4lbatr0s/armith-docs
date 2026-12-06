@@ -8,7 +8,7 @@ const PLAYGROUND_TAG_ORDER = playground.tagOrder;
 
 // Only these hosts can receive a key from this page. A free text field would let a pasted link or a
 // typo send a key to any server. Add a host here only when it exists and answers.
-const SANDBOX_URL = import.meta.env.VITE_BACKEND_URL || 'https://armith-backend-live.onrender.com';
+const SANDBOX_URL = import.meta.env.VITE_BACKEND_URL || 'https://armith.mountain42.dev';
 const BASE_URLS = [{ label: 'Sandbox', value: SANDBOX_URL }];
 const baseUrl = ref(SANDBOX_URL);
 // Another site must not show this form inside a frame (clickjacking on a form that takes a key).
@@ -222,7 +222,7 @@ async function sendRequest() {
           <option v-for="b in BASE_URLS" :key="b.value" :value="b.value">{{ b.label }}: {{ b.value }}</option>
         </select>
       </label>
-      <p class="api-playground-auth-hint">Use test keys (<code>ak_test_…</code>) only. Keys stay in this tab and are never stored.</p>
+      <p class="api-playground-auth-hint">Use test keys (<code>ak_test_…</code>) only. Keys stay in this tab and are never stored. If the sandbox blocks calls from this page (CORS), use <strong>Copy as curl</strong> and run the call in your terminal.</p>
     </section>
 
     <div class="api-playground-layout">

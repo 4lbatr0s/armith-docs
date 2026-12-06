@@ -10,7 +10,7 @@ The endpoints you call with an API key or a capture token, how each one authenti
 <div class="armith-api-hero">
   <div>
     <p class="armith-api-hero-title">Base URLs</p>
-    <code>Sandbox: https://armith-backend-live.onrender.com</code><br />
+    <code>Sandbox: https://armith.mountain42.dev</code><br />
     <span style="font-size: 0.8rem">Production: your own host, given when your account goes live.</span>
   </div>
   <div>

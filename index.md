@@ -59,7 +59,7 @@ const appUrl = import.meta.env.VITE_APP_URL || 'https://armith.onrender.com';
 <div class="armith-api-hero">
   <div>
     <p class="armith-api-hero-title">Sandbox (testing)</p>
-    <code>https://armith-backend-live.onrender.com</code><br />
+    <code>https://armith.mountain42.dev</code><br />
     <span style="font-size: 0.8rem">Use <code>ak_test_</code> keys — free, deterministic.</span>
   </div>
   <div>

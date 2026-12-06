@@ -21,7 +21,7 @@ Complete backend-to-backend integration in 5 steps.
 
 | Environment | Base URL |
 |-------------|----------|
-| Sandbox / Shared Dev | `https://armith-backend-live.onrender.com` |
+| Sandbox / Shared Dev | `https://armith.mountain42.dev` |
 | Production | Your own host, given when your account goes live. There is no shared production domain yet. |
 
 > Use `ak_test_` keys with sandbox, `ak_live_` keys with production.
@@ -31,7 +31,7 @@ Complete backend-to-backend integration in 5 steps.
 ## Step 1: Health Check
 
 ```bash
-curl -sS "https://armith-backend-live.onrender.com/health"
+curl -sS "https://armith.mountain42.dev/health"
 ```
 
 **Expected:** `{"status":"ok"}`
@@ -44,7 +44,7 @@ Get presigned URLs for each image you'll upload.
 
 ### ID Front (required)
 ```bash
-curl -X POST "https://armith-backend-live.onrender.com/kyc/upload-url" \
+curl -X POST "https://armith.mountain42.dev/kyc/upload-url" \
   -H "x-api-key: ak_live_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{"fileType": "image/jpeg", "documentType": "id-front"}'
@@ -89,7 +89,7 @@ curl -X PUT "UPLOAD_URL_FROM_STEP_2" \
 ## Step 4: Run ID Verification
 
 ```bash
-curl -X POST "https://armith-backend-live.onrender.com/kyc/id-check" \
+curl -X POST "https://armith.mountain42.dev/kyc/id-check" \
   -H "x-api-key: ak_live_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: id-check-$(uuidgen)" \
@@ -119,7 +119,7 @@ curl -X POST "https://armith-backend-live.onrender.com/kyc/id-check" \
 Required when tenant config requires both ID and selfie.
 
 ```bash
-curl -X POST "https://armith-backend-live.onrender.com/kyc/selfie-check" \
+curl -X POST "https://armith.mountain42.dev/kyc/selfie-check" \
   -H "x-api-key: ak_live_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: selfie-check-PROFILE_ID" \
@@ -142,7 +142,7 @@ curl -X POST "https://armith-backend-live.onrender.com/kyc/selfie-check" \
 ## Step 6: Check Profile Status
 
 ```bash
-curl -X GET "https://armith-backend-live.onrender.com/kyc/status/PROFILE_ID" \
+curl -X GET "https://armith.mountain42.dev/kyc/status/PROFILE_ID" \
   -H "x-api-key: ak_live_YOUR_KEY"
 ```
 
@@ -187,7 +187,7 @@ curl -X GET "https://armith-backend-live.onrender.com/kyc/status/PROFILE_ID" \
 #!/bin/bash
 set -e
 
-BASE="https://armith-backend-live.onrender.com"
+BASE="https://armith.mountain42.dev"
 KEY="ak_live_YOUR_KEY"
 IDEMPOTENCY="idem-$(date +%s)"
 
