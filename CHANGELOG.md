@@ -11,6 +11,7 @@ Changes that affect people who use the Armith API, the dashboard or the hosted p
 - **Changed** The public API reference and `openapi.yaml` now describe only the API you call with an API key or a capture token (16 operations). The dashboard's own API (`/admin/*`, `/config`, webhook and API-key management, and the ops routes) is not part of the public API and is no longer listed. Those routes did not change.
 - **Changed** Video Ident and KYB are below Beta, so their routes are not in the public spec. See Feature status.
 - **Removed** The shared production host `api.armith.com` from the docs: it does not exist yet. You get your own host when your account goes live.
+- **Added** One reference page for each of the 16 endpoints, with an example request in curl, JavaScript and Python and example responses.
 - **Added** "Copy as curl" in the request tester. The tester sends no cookies and runs only against the sandbox.
 
 ## 2026-11-17
