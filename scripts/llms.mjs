@@ -36,7 +36,7 @@ const walk = (dir, base = dir) =>
 const fileOf = (link) => (link === '/' ? 'index.md' : `${link.replace(/^\//, '').replace(/\/$/, '')}${link.endsWith('/') ? '/index' : ''}.md`);
 
 export function buildLlms({ srcDir, outDir, sidebar, host }) {
-  const skip = new Set(['README.md', '404.md']);
+  const skip = new Set(['README.md', '404.md', 'api/[operation].md']);
   const pages = walk(srcDir).filter((f) => !skip.has(f));
   for (const f of pages) {
     mkdirSync(dirname(join(outDir, f)), { recursive: true });

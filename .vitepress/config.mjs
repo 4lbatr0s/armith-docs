@@ -1,8 +1,21 @@
 import { defineConfig } from 'vitepress';
+import { readFileSync } from 'node:fs';
+import { load } from 'js-yaml';
 import { buildLlms } from '../scripts/llms.mjs';
+import { operationId, operations } from '../scripts/operations.mjs';
 
 const HOSTNAME = 'https://armith-docs-standalone.onrender.com';
 const SITE_TITLE = 'Armith Docs';
+// One menu group per API tag, built from the spec: a new endpoint appears here by editing openapi.yaml only.
+const apiGroups = (() => {
+  const ops = operations(load(readFileSync('public/openapi.yaml', 'utf8')));
+  const tags = [...new Set(ops.map((o) => o.tag))];
+  return tags.map((tag) => ({
+    text: `API: ${tag}`,
+    collapsed: true,
+    items: ops.filter((o) => o.tag === tag).map((o) => ({ text: o.summary || `${o.method} ${o.path}`, link: `/api/${operationId(o)}` }))
+  }));
+})();
 const BACKEND = process.env.VITE_BACKEND_URL || 'https://armith-backend-live.onrender.com';
 // A <meta> CSP on every page. Render serves static files and takes response headers only from its
 // dashboard, so this is the part of the policy a page can carry. It limits where a script on this site can
@@ -33,6 +46,14 @@ export default defineConfig({
   lang: 'en-US',
   title: 'Armith Docs',
   description: 'Verify ID documents and selfies via REST, hosted capture, or the React Native SDK. HMAC webhooks, sandbox keys, tenant isolation.',
+  // The generated endpoint pages (api/[operation].md) take their title and description from their params.
+  transformPageData(pageData) {
+    if (pageData.params?.title) {
+      pageData.title = pageData.params.title;
+      pageData.description = pageData.params.description;
+      pageData.frontmatter.description = pageData.params.description;
+    }
+  },
   transformHead({ pageData }) {
     const url = pageUrl(pageData.relativePath);
     const title = pageData.frontmatter?.title || pageData.title || SITE_TITLE;
@@ -41,7 +62,7 @@ export default defineConfig({
       ['meta', { 'http-equiv': 'Content-Security-Policy', content: CSP }],
       ['meta', { name: 'referrer', content: 'no-referrer' }],
       ['link', { rel: 'canonical', href: url }],
-      ['link', { rel: 'alternate', type: 'text/markdown', href: `${pageUrl(pageData.relativePath).replace(/\/$/, '/index')}.md` }],
+      ...(pageData.relativePath.startsWith('api/') ? [] : [['link', { rel: 'alternate', type: 'text/markdown', href: `${pageUrl(pageData.relativePath).replace(/\/$/, '/index')}.md` }]]),
       ['meta', { property: 'og:url', content: url }],
       ['meta', { property: 'og:title', content: title }],
       ['meta', { property: 'og:description', content: description }],
@@ -222,6 +243,7 @@ export default defineConfig({
             { text: 'Pricing and billing', link: '/pricing' }
           ]
         },
+        ...apiGroups,
         {
           text: 'Help',
           collapsed: true,
