@@ -2,6 +2,13 @@
 
 Changes that affect people who use the Armith API, the dashboard or the hosted pages. The API version is in `public/openapi.yaml` (now 1.2.0). Dates are UTC.
 
+## 2026-12-06
+
+- **Changed** The public API reference and `openapi.yaml` now describe only the API you call with an API key or a capture token (16 operations). The dashboard's own API (`/admin/*`, `/config`, webhook and API-key management, and the ops routes) is not part of the public API and is no longer listed. Those routes did not change.
+- **Changed** Video Ident and KYB are below Beta, so their routes are not in the public spec. See Feature status.
+- **Removed** The shared production host `api.armith.com` from the docs: it does not exist yet. You get your own host when your account goes live.
+- **Added** "Copy as curl" in the request tester. The tester sends no cookies and runs only against the sandbox.
+
 ## 2026-11-17
 
 - **Fixed** Hosted capture with a **sandbox** key could not finish: the page cannot send `sandboxScenario`, so the first ID check answered `400 SANDBOX_SCENARIO_REQUIRED`. A sandbox capture session now defaults to `approved`. API-key calls still must name their scenario.
