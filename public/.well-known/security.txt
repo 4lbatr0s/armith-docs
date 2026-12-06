@@ -1,5 +1,5 @@
 # How to report a security problem in Armith or in these docs (RFC 9116).
-Contact: https://armith.onrender.com/trust
+Contact: https://armith-app.mountain42.dev/trust
 Expires: 2027-12-06T00:00:00.000Z
 Preferred-Languages: en, tr
 Canonical: https://armith-docs-standalone.onrender.com/.well-known/security.txt

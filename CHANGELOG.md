@@ -8,6 +8,7 @@ Changes that affect people who use the Armith API, the dashboard or the hosted p
 
 ## 2026-12-06
 
+- **Changed** The dashboard and the hosted capture pages are at `https://armith-app.mountain42.dev` (they were at `armith.onrender.com`, which is shut down). Hosted links you create now use this host.
 - **Changed** The sandbox host in all examples is now `https://armith.mountain42.dev` (it was `armith-backend-live.onrender.com`, which is being shut down). Replace the host in your calls. Keys and routes are the same.
 - **Changed** The public API reference and `openapi.yaml` now describe only the API you call with an API key or a capture token (16 operations). The dashboard's own API (`/admin/*`, `/config`, webhook and API-key management, and the ops routes) is not part of the public API and is no longer listed. Those routes did not change.
 - **Changed** Video Ident and KYB are below Beta, so their routes are not in the public spec. See Feature status.

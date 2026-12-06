@@ -49,7 +49,7 @@ curl -X POST "https://armith.mountain42.dev/kyc/profiles" \
   }'
 ```
 
-Response `redirectUrl` looks like `https://armith.onrender.com/m/start?t=<token>`. Capture TTL defaults to **900 seconds**. Production `redirectUrl` hosts must be **HTTPS** (`SESSION_INVALID` otherwise).
+Response `redirectUrl` looks like `https://armith-app.mountain42.dev/m/start?t=<token>`. Capture TTL defaults to **900 seconds**. Production `redirectUrl` hosts must be **HTTPS** (`SESSION_INVALID` otherwise).
 
 ---
 

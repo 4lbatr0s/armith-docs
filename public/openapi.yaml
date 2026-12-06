@@ -240,7 +240,7 @@ paths:
                     timestamp: '2026-05-06T17:30:00.000Z'
                     version: 1.0.0
                     aiProvider: Groq (Llama 4 Scout 17Bx16E)
-                    appUrl: https://armith.onrender.com
+                    appUrl: https://armith-app.mountain42.dev
       description: Liveness probe. Returns service metadata including `appUrl`. No authentication.
   /kyc/countries:
     get:
@@ -901,7 +901,7 @@ paths:
                   summary: Created
                   value:
                     profileId: 672...
-                    redirectUrl: https://armith.onrender.com/m/start?t=eyJ...
+                    redirectUrl: https://armith-app.mountain42.dev/m/start?t=eyJ...
                     expiresAt: '2026-06-01T13:00:00Z'
       description: Create hosted capture session. API key only.
   /kyc/hosted-sessions:
