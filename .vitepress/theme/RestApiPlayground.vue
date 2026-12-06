@@ -1,6 +1,10 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
-import { PLAYGROUND_ENDPOINTS, PLAYGROUND_TAG_ORDER } from '../../playground-endpoints.js';
+// Generated from public/openapi.yaml by scripts/gen-playground.mjs (runs before docs:dev and docs:build).
+import playground from '../generated/playground.json';
+
+const PLAYGROUND_ENDPOINTS = playground.endpoints;
+const PLAYGROUND_TAG_ORDER = playground.tagOrder;
 
 // Only these hosts can receive a key from this page. A free text field would let a pasted link or a
 // typo send a key to any server. Add a host here only when it exists and answers.
@@ -13,7 +17,7 @@ onMounted(() => {
   framed.value = window.top !== window.self;
 });
 const apiKey = ref('');
-const bearerToken = ref('');
+const sessionToken = ref('');
 const selectedId = ref(PLAYGROUND_ENDPOINTS[0].id);
 const method = ref('GET');
 const pathField = ref('/health');
@@ -105,11 +109,9 @@ const errorPreview = computed(() => {
 function authNote(ep) {
   if (!ep) return '';
   if (ep.auth === 'none') return 'No authentication required.';
-  if (ep.auth === 'clerk')
-    return 'Requires a Clerk session JWT in Authorization Bearer. API keys are not accepted on this route.';
-  if (ep.auth === 'captureWrite')
-    return 'Requires a v2 write capture token in X-Verification-Session. API keys and Clerk JWTs are rejected.';
-  return 'Use x-api-key (recommended) or Authorization Bearer ak_live_… for API keys. Use Bearer with a Clerk JWT for dashboard session.';
+  if (ep.auth === 'captureSession') return 'Send a capture token in X-Verification-Session. API keys are rejected on this route.';
+  if (ep.auth === 'apiKeyOrSession') return 'Send your API key in x-api-key, or a capture token in X-Verification-Session.';
+  return 'Send your API key in x-api-key.';
 }
 
 const shq = (text) => `'${String(text).replace(/'/g, `'\\''`)}'`;
@@ -172,7 +174,7 @@ async function sendRequest() {
     const headers = {};
     const m = method.value.toUpperCase();
     if (apiKey.value.trim()) headers['x-api-key'] = apiKey.value.trim();
-    if (bearerToken.value.trim()) headers['Authorization'] = `Bearer ${bearerToken.value.trim()}`;
+    if (sessionToken.value.trim()) headers['X-Verification-Session'] = sessionToken.value.trim();
     const hasBody = !['GET', 'HEAD'].includes(m) && body.value.trim().length > 0;
     if (hasBody) headers['Content-Type'] = 'application/json';
 
@@ -210,8 +212,8 @@ async function sendRequest() {
           <input v-model="apiKey" type="password" autocomplete="off" placeholder="ak_live_…" />
         </label>
         <label class="api-playground-field">
-          <span>Bearer token</span>
-          <input v-model="bearerToken" type="password" autocomplete="off" placeholder="Clerk JWT or ak_live_…" />
+          <span>Capture token (<code>X-Verification-Session</code>)</span>
+          <input v-model="sessionToken" type="password" autocomplete="off" placeholder="Capture session token" />
         </label>
       </div>
       <label class="api-playground-field">

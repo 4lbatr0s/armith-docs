@@ -3,39 +3,25 @@ info:
   title: Armith KYC API
   version: 1.2.0
   description: |
-    Armith API-only KYC service.
+    Armith API for integrators: ID check, selfie, face match, eID chip check, hosted capture sessions and result codes.
 
-    **Authentication:**
-    - KYC routes accept `x-api-key: ak_live_…`, `Authorization: Bearer ak_live_…`, Clerk JWT, or `X-Verification-Session`.
-    - Admin, config, and webhook management routes require Clerk dashboard JWT.
-    - v2 capture tokens (`scope=capture_write`) drive `/w/start`, `/m/start`, `/v/start`. Admin `POST /admin/verifications/{id}/capture-session` mints v1 **read-only** status tokens.
+    **Authentication**
+    - Server to server: `x-api-key: ak_live_…` (use `ak_test_…` in the sandbox).
+    - Capture pages and mobile apps: `X-Verification-Session: <token>` (a short-lived token your server mints).
 
-    **Video Ident** is a separate product (default `decisionMode: agent_required`). Groq stills cannot auto-APPROVE.
+    The dashboard has its own sign-in API. It is not part of this API and is not described here.
+    Video Ident and KYB are not part of the public API yet.
 
-    **Webhooks:** See product docs — multi-webhook HMAC signing uses SHA-256(rawKey) as HMAC key.
-
-    Full narrative documentation: https://armith-docs-standalone.onrender.com
+    Webhooks are signed with HMAC: see the webhooks guide. Full documentation: https://armith-docs-standalone.onrender.com
 servers:
-  - url: https://armith-backend-live.onrender.com
-    description: Sandbox / shared backend
+- url: https://armith-backend-live.onrender.com
+  description: Sandbox / shared backend
 tags:
-  - name: Health
-  - name: Auth
-  - name: KYC
-  - name: Admin
-  - name: Webhooks
-  - name: Audit
-  - name: Manual review
-  - name: Config
-  - name: Integrator
-  - name: KYB
+- name: Health
+- name: KYC
+- name: Integrator
 components:
   securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-      description: Clerk dashboard session JWT
     apiKeyAuth:
       type: apiKey
       in: header
@@ -69,8 +55,12 @@ components:
           nullable: true
         documentType:
           type: string
-          enum: [id-front, id-back, selfie]
-      required: [fileType]
+          enum:
+          - id-front
+          - id-back
+          - selfie
+      required:
+      - fileType
     UploadUrlResponse:
       type: object
       properties:
@@ -100,7 +90,9 @@ components:
           type: object
           additionalProperties:
             type: string
-      required: [countryCode, frontImageUrl]
+      required:
+      - countryCode
+      - frontImageUrl
     SelfieCheckRequest:
       type: object
       properties:
@@ -120,7 +112,9 @@ components:
           type: object
           additionalProperties:
             type: string
-      required: [idPhotoUrl, selfieUrls]
+      required:
+      - idPhotoUrl
+      - selfieUrls
     FlatThresholds:
       type: object
       description: Admin settings flat threshold keys
@@ -177,7 +171,8 @@ components:
           nullable: true
     CreateApiKeyRequest:
       type: object
-      required: [name]
+      required:
+      - name
       properties:
         name:
           type: string
@@ -191,7 +186,9 @@ components:
           description: Shown once at creation time
     WebhookCreateRequest:
       type: object
-      required: [name, url]
+      required:
+      - name
+      - url
       properties:
         name:
           type: string
@@ -203,10 +200,10 @@ components:
           items:
             type: string
             enum:
-              - verification.completed
-              - verification.failed
-              - verification.manual_review_queued
-              - verification.manual_review_resolved
+            - verification.completed
+            - verification.failed
+            - verification.manual_review_queued
+            - verification.manual_review_resolved
         dataFields:
           type: array
           items:
@@ -218,72 +215,71 @@ components:
           properties:
             source:
               type: string
-              enum: [account_default, generate_new, bring_your_own]
+              enum:
+              - account_default
+              - generate_new
+              - bring_your_own
             raw:
               type: string
 paths:
   /health:
     get:
-      tags: [Health]
+      tags:
+      - Health
       summary: Health check
       responses:
         '200':
           description: Service healthy
-  /health/ready:
-    get:
-      tags: [Health]
-      summary: Readiness probe (Mongo, R2, Groq, Redis, biometrics)
-      responses:
-        '200':
-          description: All required checks ok or skipped
-        '503':
-          description: A required dependency failed (including vendor biometrics in production)
-  /auth/status:
-    get:
-      tags: [Auth]
-      summary: Authentication status
-      responses:
-        '200':
-          description: Auth status payload
-  /auth/profile:
-    get:
-      tags: [Auth]
-      summary: Get current dashboard user profile
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: User profile returned
-        '401':
-          description: Unauthorized
+          content:
+            application/json:
+              examples:
+                ok:
+                  summary: OK
+                  value:
+                    status: ok
+                    timestamp: '2026-05-06T17:30:00.000Z'
+                    version: 1.0.0
+                    aiProvider: Groq (Llama 4 Scout 17Bx16E)
+                    appUrl: https://armith.onrender.com
+      description: Liveness probe. Returns service metadata including `appUrl`. No authentication.
   /kyc/countries:
     get:
-      tags: [KYC]
+      tags:
+      - KYC
       summary: List supported countries
       responses:
         '200':
           description: Supported country list
-  /kyc/llm-status:
-    get:
-      tags: [KYC]
-      summary: LLM service status
-      responses:
-        '200':
-          description: LLM status returned
+          content:
+            application/json:
+              examples:
+                ok:
+                  summary: OK
+                  value:
+                    countries:
+                    - code: TR
+                      label: Turkiye
+                    - code: US
+                      label: United States
+      description: Lists country codes validators exist for.
   /kyc/upload-url:
     post:
-      tags: [KYC]
+      tags:
+      - KYC
       summary: Generate pre-signed upload URL
       security:
-        - apiKeyAuth: []
-        - bearerAuth: []
-        - captureSession: []
+      - apiKeyAuth: []
+      - captureSession: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/UploadUrlRequest'
+            example:
+              fileType: image/jpeg
+              documentType: id-front
+              userId: null
       responses:
         '200':
           description: Upload and download URLs
@@ -291,16 +287,64 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UploadUrlResponse'
+              examples:
+                success:
+                  summary: Success
+                  value:
+                    success: true
+                    uploadUrl: https://….r2.cloudflarestorage.com/bucket/users/…/id-front.jpeg?…
+                    downloadUrl: https://….r2.cloudflarestorage.com/bucket/users/…/…
+                    expiresIn: 300
+                    contentType: image/jpeg
+                    storageType: r2
         '401':
           description: Missing or invalid credentials
+          content:
+            application/json:
+              examples:
+                missing_invalid_credentials:
+                  summary: Missing / invalid credentials
+                  value:
+                    error: Authentication required
+                invalid_api_key:
+                  summary: Invalid API key
+                  value:
+                    error: Invalid API key
+        '400':
+          description: Bad document type
+          content:
+            application/json:
+              examples:
+                bad_document_type:
+                  summary: Bad document type
+                  value:
+                    status: failed
+                    errors:
+                    - code: INVALID_DOCUMENT_TYPE
+                      message: 'Document type must be one of: id-front, id-back, selfie'
+        '500':
+          description: Storage unavailable
+          content:
+            application/json:
+              examples:
+                storage_unavailable:
+                  summary: Storage unavailable
+                  value:
+                    status: failed
+                    errors:
+                    - code: 5004
+                      textCode: INTERNAL_ERROR
+                      message: An internal server error occurred.
+      description: Creates a presigned PUT URL for R2. Send `x-api-key` OR Clerk Bearer. Use returned `uploadUrl`
+        for browser/raw PUT then call ID/selfie verify with `downloadUrl` values.
   /kyc/secure-download-url:
     post:
-      tags: [KYC]
+      tags:
+      - KYC
       summary: Generate secure download URL for tenant-owned storage key
       security:
-        - apiKeyAuth: []
-        - bearerAuth: []
-        - captureSession: []
+      - apiKeyAuth: []
+      - captureSession: []
       requestBody:
         required: true
         content:
@@ -310,771 +354,390 @@ paths:
               properties:
                 fileName:
                   type: string
-              required: [fileName]
+              required:
+              - fileName
+            example:
+              fileName: users/user_xxx/id-front.jpeg
       responses:
         '200':
           description: Download URL created
+          content:
+            application/json:
+              examples:
+                success:
+                  summary: Success
+                  value:
+                    success: true
+                    downloadUrl: https://….r2.cloudflarestorage.com/…
+                    expiresIn: 3600
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              examples:
+                validation_error:
+                  summary: Validation error
+                  value:
+                    status: failed
+                    errors:
+                    - message: fileName required
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              examples:
+                unauthorized:
+                  summary: Unauthorized
+                  value:
+                    error: Authentication required
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              examples:
+                internal_error:
+                  summary: Internal error
+                  value:
+                    status: failed
+                    errors:
+                    - textCode: INTERNAL_ERROR
+                      message: …
+      description: Issues a short-lived GET URL for an existing stored object key.
   /kyc/id-check:
     post:
-      tags: [KYC]
+      tags:
+      - KYC
       summary: Run ID verification (preflight + LLM + server rules)
       security:
-        - apiKeyAuth: []
-        - bearerAuth: []
-        - captureSession: []
+      - apiKeyAuth: []
+      - captureSession: []
       parameters:
-        - in: header
-          name: Idempotency-Key
-          schema:
-            type: string
-          description: Optional 24h deduplication key
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional 24h deduplication key
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/IdCheckRequest'
+            example:
+              countryCode: TR
+              frontImageUrl: https://example-bucket/id-front.jpeg
+              backImageUrl: https://example-bucket/id-back.jpeg
+              integrationExternalRef: order-12345
+              integrationMetadata:
+                channel: api
       responses:
         '200':
           description: ID verification result
+          content:
+            application/json:
+              examples:
+                approved_checkpoint:
+                  summary: Approved checkpoint
+                  value:
+                    status: approved
+                    idStatus: approved
+                    profileId: 672a9c2e3f1b2c4d5e6f7890
+                    message: Verification complete!
+                    data:
+                      firstName: Ada
+                      lastName: Lovelace
+                      identityNumber: ••••
+                    rejectionReasons: []
+                    errors: []
+                needs_selfie_pending_overall:
+                  summary: Needs selfie (pending overall)
+                  value:
+                    status: pending
+                    profileId: 672a9c2e3f1b2c4d5e6f7890
+                    message: ID verification successful. Please complete selfie verification.
+                    idStatus: approved
+                    errors: []
         '400':
           description: Validation or preflight failure (e.g. BLURRY_IMAGE)
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/GenericErrorResponse'
+              examples:
+                preflight_validation:
+                  summary: Preflight / validation
+                  value:
+                    status: failed
+                    errors:
+                    - code: 3001
+                      textCode: BLURRY_IMAGE
+                      message: ID card image is too blurry to read clearly.
         '429':
           description: PLAN_LIMIT_REACHED
+          content:
+            application/json:
+              examples:
+                plan_limit_reached:
+                  summary: Plan limit reached
+                  value:
+                    status: failed
+                    errors:
+                    - code: PLAN_LIMIT_REACHED
+                      message: Monthly verification limit reached for your plan.
+                      details:
+                        tier: free
+                        used: 20
+                        limit: 20
+                        upgradeHint: Upgrade your plan to continue verifications.
+        '500':
+          description: Upstream / internal failure
+          content:
+            application/json:
+              examples:
+                upstream_internal_failure:
+                  summary: Upstream / internal failure
+                  value:
+                    status: failed
+                    errors:
+                    - textCode: VERIFICATION_ERROR
+                      message: Verification error occurred.
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              examples:
+                unauthorized:
+                  summary: Unauthorized
+                  value:
+                    error: Authentication required
+      description: Runs ID extraction / validation against image URLs from upload-url. Consumes quota for authenticated
+        tenants.
   /kyc/selfie-check:
     post:
-      tags: [KYC]
+      tags:
+      - KYC
       summary: Run selfie verification
       security:
-        - apiKeyAuth: []
-        - bearerAuth: []
-        - captureSession: []
+      - apiKeyAuth: []
+      - captureSession: []
       parameters:
-        - in: header
-          name: Idempotency-Key
-          schema:
-            type: string
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/SelfieCheckRequest'
+            example:
+              idPhotoUrl: https://example-bucket/id-front.jpeg
+              selfieUrls:
+              - https://example-bucket/selfie.jpeg
+              profileId: 672a9c2e3f1b2c4d5e6f7890
       responses:
         '200':
           description: Selfie verification result
-        '400':
-          description: Validation failure
-  /kyc/videocall/session:
-    post:
-      tags: [KYC]
-      summary: Mint a Video Ident LiveKit session
-      security:
-        - apiKeyAuth: []
-        - bearerAuth: []
-        - captureSession: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [recordingConsent]
-              properties:
-                profileId:
-                  type: string
-                recordingConsent:
-                  type: boolean
-      responses:
-        '200':
-          description: LiveKit wsUrl + applicant JWT + profileId
-        '400':
-          description: VIDEOCALL_CONSENT_REQUIRED or PROFILE_ID_REQUIRED
-        '409':
-          description: VIDEOCALL_NOT_ENABLED or VIDEOCALL_KYC_REQUIRED
-        '503':
-          description: VIDEOCALL_NOT_CONFIGURED
-  /kyc/videocall/heartbeat:
-    post:
-      tags: [KYC]
-      summary: Applicant waiting-room heartbeat
-      security:
-        - apiKeyAuth: []
-        - bearerAuth: []
-        - captureSession: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [sessionId]
-              properties:
-                sessionId:
-                  type: string
-      responses:
-        '200':
-          description: Session status including frameCount
-  /kyc/videocall/frame:
-    post:
-      tags: [KYC]
-      summary: Score a live-call still against the ID portrait
-      security:
-        - apiKeyAuth: []
-        - bearerAuth: []
-        - captureSession: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [sessionId]
-              properties:
-                profileId:
-                  type: string
-                sessionId:
-                  type: string
-                frameImageUrl:
-                  type: string
-                frameDataUrl:
-                  type: string
-      responses:
-        '200':
-          description: Running scores
-  /kyc/videocall-check:
-    post:
-      tags: [KYC]
-      summary: Finalize Video Ident (server-gated; default agent_required)
-      security:
-        - apiKeyAuth: []
-        - bearerAuth: []
-        - captureSession: []
-      responses:
-        '200':
-          description: Videocall checkpoint result (does not change KYC profile.status)
-        '409':
-          description: VIDEOCALL_NO_AGENT when no agent claimed and mode is not auto
-  /kyc/status/{profileId}:
-    get:
-      tags: [KYC]
-      summary: Get consolidated profile verification status (uppercase status)
-      security:
-        - apiKeyAuth: []
-        - bearerAuth: []
-        - captureSession: []
-      parameters:
-        - in: path
-          name: profileId
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Profile status payload
-        '404':
-          description: Profile not found
-  /kyc/sessions/{id}:
-    get:
-      tags: [KYC]
-      summary: Session status alias (same handler as /kyc/status/{profileId})
-      security:
-        - apiKeyAuth: []
-        - bearerAuth: []
-        - captureSession: []
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Profile status payload
-  /admin/verifications:
-    get:
-      tags: [Admin]
-      summary: List verifications (paginated)
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: query
-          name: page
-          schema:
-            type: integer
-        - in: query
-          name: limit
-          schema:
-            type: integer
-        - in: query
-          name: status
-          schema:
-            type: string
-            enum: [APPROVED, REJECTED, PENDING, UNDER_REVIEW, FAILED]
-      responses:
-        '200':
-          description: Paginated verification list
-  '/admin/verifications/{profileId}':
-    get:
-      tags: [Admin]
-      summary: One verification case in detail
-      description: 'Requires: dashboard session.'
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: profileId
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed
-    delete:
-      tags: [Admin]
-      summary: Delete verification profile
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: profileId
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Deleted
-        '409':
-          description: Case is on legal hold (LEGAL_HOLD); it cannot be deleted
-  '/admin/verifications/{profileId}/capture-session':
-    post:
-      tags: [Admin]
-      summary: Mint v1 read-only capture session token (status poll only)
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: profileId
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Token issued (not a /w/start or /m/start write link)
-  /admin/videocall/queue:
-    get:
-      tags: [Admin]
-      summary: Waiting and in-call Video Ident rooms
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Queue payload (max 50)
-  '/admin/videocall/{profileId}/invite':
-    post:
-      tags: [Admin]
-      summary: Mint /v/start write token for Video Ident
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: profileId
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: token, expiresAtEpochSec, profileId, captureSessionId
-        '409':
-          description: VIDEOCALL_NOT_ENABLED or VIDEOCALL_KYC_REQUIRED
-  '/admin/videocall/{id}/claim':
-    post:
-      tags: [Admin]
-      summary: Atomically claim a Video Ident session
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Agent LiveKit JWT
-        '409':
-          description: VIDEOCALL_ALREADY_CLAIMED
-  '/admin/videocall/{id}/release':
-    post:
-      tags: [Admin]
-      summary: Give a claimed Video Ident session back without a decision
-      description: Only the reviewer who holds the claim can release it, and a decided call is never released. A live call goes back to the waiting queue.
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: "released: true, or false when this reviewer does not hold the claim (already released or decided)"
-        '404':
-          description: Videocall session not found
-  '/admin/videocall/{id}/disposition':
-    post:
-      tags: [Admin]
-      summary: Agent approved or rejected disposition
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [disposition]
-              properties:
-                disposition:
-                  type: string
-                  enum: [approved, rejected]
-                notes:
-                  type: string
-      responses:
-        '200':
-          description: Videocall checkpoint result
-  '/admin/videocall/{id}/recording':
-    get:
-      tags: [Admin]
-      summary: Signed R2 recording URL
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Signed URL (5 min; every access is audited as videocall.recording_access)
-        '404':
-          description: VIDEOCALL_RECORDING_FAILED
-  /admin/stats:
-    get:
-      tags: [Admin]
-      summary: Dashboard verification statistics
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Stats payload
-  /admin/settings:
-    get:
-      tags: [Admin]
-      summary: Get tenant KYC settings (flat thresholds + integration)
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Settings and defaults payload
-    put:
-      tags: [Admin]
-      summary: Update verification rules, thresholds, legacy integration webhook
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                verificationRules:
-                  type: object
-                thresholds:
-                  $ref: '#/components/schemas/FlatThresholds'
-                integration:
-                  type: object
-      responses:
-        '200':
-          description: Settings updated
-  /admin/settings/reset:
-    post:
-      tags: [Admin]
-      summary: Reset KYC settings to defaults
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Settings reset
-  /admin/settings/preview:
-    post:
-      tags: [Admin]
-      summary: What-if replay of a threshold change against recent traffic (no LLM, nothing saved)
-      description: >
-        Replays stored per-field scores of the tenant's latest validations against the current and the
-        proposed thresholds and returns projected outcome counts, the cases that would flip, and a
-        `fidelity` score (how often replaying the CURRENT thresholds reproduces the stored status).
-        Requires the `admin` organization role.
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [thresholds]
-              properties:
-                thresholds:
-                  $ref: '#/components/schemas/FlatThresholds'
-                days:
-                  type: integer
-                  minimum: 1
-                  maximum: 90
-                  default: 30
-                limit:
-                  type: integer
-                  minimum: 1
-                  maximum: 500
-                  default: 300
-      responses:
-        '200':
-          description: Projected deltas for ID and selfie checks
-        '400':
-          description: Unsupported/invalid threshold override
-  '/admin/verifications/{profileId}/briefing':
-    get:
-      tags: [Admin]
-      summary: Advisory reviewer briefing for a case (deterministic)
-      description: >
-        Why the case is in review, borderline metrics, conflicting signals (incl. exact media reuse across
-        applications), SLA state and a suggested action. Advisory only. Requires the `reviewer` role.
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: profileId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: "{ briefing: { recommendation, reasons, conflicts, borderline, related, sla } }"
-        '404':
-          description: Profile not found in this tenant
-  /admin/analytics:
-    get:
-      tags: [Admin]
-      summary: Outcome funnel, daily time series, top rejection reasons and anomaly flags
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: dateFrom
-          in: query
-          schema: { type: string, format: date }
-        - name: dateTo
-          in: query
-          schema: { type: string, format: date }
-        - name: days
-          in: query
-          description: Used when dateFrom/dateTo are absent (1-90, default 30)
-          schema: { type: integer }
-      responses:
-        '200':
-          description: >
-            { periodDays, dateFrom, dateTo, statusBreakdown, funnel, webhookDeliveries, timeSeries[],
-            topRejectionReasons[], anomalies{ reasonSpikes[], approvalDrop } }
-  /kyb/stats:
-    get:
-      tags: [KYB]
-      summary: Case counts by status
-      security:
-        - apiKeyAuth: []
-      responses:
-        '200':
-          description: "{ totalCases, approvedCount, pendingCount, rejectedCount, underReviewCount }"
-  /admin/api-keys:
-    get:
-      tags: [Admin]
-      summary: List API keys (Integrations → API Keys)
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Key metadata list
-    post:
-      tags: [Admin]
-      summary: Create API key (token shown once)
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateApiKeyRequest'
-      responses:
-        '201':
-          description: Created
           content:
             application/json:
-              schema:
-                $ref: '#/components/schemas/CreateApiKeyResponse'
-  '/admin/api-keys/{id}':
-    delete:
-      tags: [Admin]
-      summary: Revoke API key
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Revoked
-    patch:
-      tags: [Admin]
-      summary: Update per-key IP allowlist (plan-gated)
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Updated
-  /admin/account-api-ip-allowlist:
-    put:
-      tags: [Admin]
-      summary: Set account-wide API IP allowlist (CIDR rules)
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Updated
-  /admin/webhooks:
+              examples:
+                approved:
+                  summary: Approved
+                  value:
+                    status: approved
+                    profileId: 672a9c2e3f1b2c4d5e6f7890
+                    message: Verification complete!
+                    data:
+                      isMatch: true
+                      matchConfidence: 92
+                      spoofingRisk: 0.04
+        '400':
+          description: Validation failure
+          content:
+            application/json:
+              examples:
+                business_rule_bad_input:
+                  summary: Business rule / bad input
+                  value:
+                    status: failed
+                    errors:
+                    - textCode: ID_CARD_VERIFICATION_REQUIRED
+                      message: ID card must be verified before selfie…
+                profileid_required:
+                  summary: profileId required
+                  value:
+                    status: failed
+                    errors:
+                    - code: 6010
+                      textCode: PROFILE_ID_REQUIRED
+                      message: profileId is required before selfie verification when both ID card and selfie are
+                        required.
+        '403':
+          description: Ownership
+          content:
+            application/json:
+              examples:
+                ownership:
+                  summary: Ownership
+                  value:
+                    error: You do not have access to this verification profile.
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              examples:
+                unauthorized:
+                  summary: Unauthorized
+                  value:
+                    error: Authentication required
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              examples:
+                internal_error:
+                  summary: Internal error
+                  value:
+                    status: failed
+                    errors:
+                    - textCode: INTERNAL_ERROR
+                      message: An internal server error occurred.
+      description: Face match + liveness-style checks against ID photo and selfie URL(s).
+  /kyc/status/{profileId}:
     get:
-      tags: [Webhooks]
-      summary: List outbound webhooks (max 10)
+      tags:
+      - KYC
+      summary: Get consolidated profile verification status (uppercase status)
       security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Webhook list
-    post:
-      tags: [Webhooks]
-      summary: Create webhook (rawKey returned once if generated)
-      security:
-        - bearerAuth: []
-      requestBody:
+      - apiKeyAuth: []
+      - captureSession: []
+      parameters:
+      - in: path
+        name: profileId
         required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/WebhookCreateRequest'
-      responses:
-        '201':
-          description: Created
-  '/admin/webhooks/{id}':
-    patch:
-      tags: [Webhooks]
-      summary: Update webhook
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
+        schema:
+          type: string
+        example: 672a9c2e3f1b2c4d5e6f7890
       responses:
         '200':
-          description: Updated
-    delete:
-      tags: [Webhooks]
-      summary: Delete webhook
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Deleted
-  '/admin/webhooks/{id}/rotate-key':
-    post:
-      tags: [Webhooks]
-      summary: Rotate webhook signing key
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: New rawKey returned once
-  /admin/webhooks/signing-key/default:
+          description: Profile status payload
+          content:
+            application/json:
+              examples:
+                in_progress:
+                  summary: In progress
+                  value:
+                    id: 672a9c2e3f1b2c4d5e6f7890
+                    status: PENDING
+                    country: TR
+                    progress:
+                      idVerification:
+                        required: true
+                        completed: true
+                        approved: true
+                      selfieVerification:
+                        required: true
+                        completed: false
+                        approved: false
+                      isFullyVerified: false
+                    images:
+                      idFront: https://…
+                      idBack: null
+                      selfie: null
+                    thresholds: {}
+        '404':
+          description: Profile not found
+          content:
+            application/json:
+              examples:
+                unknown_profile:
+                  summary: Unknown profile
+                  value:
+                    status: failed
+                    errors:
+                    - code: NOT_FOUND
+                      message: Profile not found
+        '403':
+          description: Access denied
+          content:
+            application/json:
+              examples:
+                access_denied:
+                  summary: Access denied
+                  value:
+                    error: You do not have access to this verification profile.
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              examples:
+                unauthorized:
+                  summary: Unauthorized
+                  value:
+                    error: Authentication required
+        '500':
+          description: Server error
+          content:
+            application/json:
+              examples:
+                server_error:
+                  summary: Server error
+                  value:
+                    status: failed
+                    errors:
+                    - textCode: INTERNAL_ERROR
+                      message: …
+      description: Composite status for a profile (ID + selfie checkpoints, thresholds, images).
+  /kyc/sessions/{id}:
     get:
-      tags: [Webhooks]
-      summary: Account default signing key status
+      tags:
+      - KYC
+      summary: Session status alias (same handler as /kyc/status/{profileId})
       security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Key hint and mintedAt
-    post:
-      tags: [Webhooks]
-      summary: Mint account default signing key
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: rawKey shown once
-  /admin/webhook-deliveries:
-    get:
-      tags: [Webhooks]
-      summary: Webhook delivery log
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Paginated deliveries
-  '/admin/webhooks/replay/{profileId}':
-    post:
-      tags: [Webhooks]
-      summary: Replay terminal webhook for profile
-      security:
-        - bearerAuth: []
+      - apiKeyAuth: []
+      - captureSession: []
       parameters:
-        - in: path
-          name: profileId
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Replay result
-  /admin/manual-reviews:
-    get:
-      tags: [Admin]
-      summary: Manual review queue
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Queue page
-  '/admin/manual-reviews/{profileId}/resolve':
-    post:
-      tags: [Admin]
-      summary: Resolve manual review
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: profileId
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Resolved
-  /config:
-    get:
-      tags: [Config]
-      summary: Get nested KYC configuration document
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Configuration payload
-    patch:
-      tags: [Config]
-      summary: Partial update with version optimistic locking
-      security:
-        - bearerAuth: []
-      requestBody:
+      - in: path
+        name: id
         required: true
-        content:
-          application/json:
-            schema:
-              type: object
+        schema:
+          type: string
+        example: 672a9c2e3f1b2c4d5e6f7890
       responses:
         '200':
-          description: Updated
-        '409':
-          description: Version conflict
-  /config/presets:
-    get:
-      tags: [Config]
-      summary: List available presets (public)
-      responses:
-        '200':
-          description: strict, balanced, lenient
-  /config/preset:
-    post:
-      tags: [Config]
-      summary: Apply preset
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                preset:
-                  type: string
-              required: [preset]
-      responses:
-        '200':
-          description: Preset applied
+          description: Profile status payload
+          content:
+            application/json:
+              examples:
+                same_as_status_endpoint:
+                  summary: Same as status endpoint
+                  value:
+                    id: 672a9c2e3f1b2c4d5e6f7890
+                    status: PENDING
+                    progress: {}
+      description: Same handler as GET /kyc/status/:profileId — use profileId as session id.
   /kyc/eid-challenge:
     post:
-      tags: [KYC]
+      tags:
+      - KYC
       summary: One-time Active Authentication challenge for an eID chip (caller must own the profile)
-      description: Returns an 8-byte challenge valid for two minutes, for this profile only, spent by the first eid-check that uses it.
+      description: Returns an 8-byte challenge valid for two minutes, for this profile only, spent by the first
+        eid-check that uses it.
       security:
-        - apiKeyAuth: []
-        - captureSession: []
+      - apiKeyAuth: []
+      - captureSession: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [profileId]
+              required:
+              - profileId
               properties:
-                profileId: { type: string }
+                profileId:
+                  type: string
       responses:
         '200':
           description: Challenge issued (Cache-Control no-store)
@@ -1084,57 +747,123 @@ paths:
           description: Too many open challenges for this profile
   /kyc/eid-check:
     post:
-      tags: [KYC]
+      tags:
+      - KYC
       summary: eID NFC chip verification (caller must own the profile)
       security:
-        - apiKeyAuth: []
-        - captureSession: []
+      - apiKeyAuth: []
+      - captureSession: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [profileId, chip]
+              required:
+              - profileId
+              - chip
               properties:
-                profileId: { type: string }
-                countryCode: { type: string }
+                profileId:
+                  type: string
+                countryCode:
+                  type: string
                 chip:
                   type: object
-                  required: [sod, dataGroups]
+                  required:
+                  - sod
+                  - dataGroups
                   properties:
-                    sod: { type: string, description: Base64 EF.SOD (with or without the 0x77 wrapper) }
+                    sod:
+                      type: string
+                      description: Base64 EF.SOD (with or without the 0x77 wrapper)
                     dataGroups:
                       type: object
                       description: Base64 data groups keyed by number (1-16); DG1 and DG2 are required.
-                      additionalProperties: { type: string }
+                      additionalProperties:
+                        type: string
                     activeAuthentication:
                       type: object
                       description: The chip's signature over a challenge from /kyc/eid-challenge (clone detection).
-                      required: [challengeId, signature]
+                      required:
+                      - challengeId
+                      - signature
                       properties:
-                        challengeId: { type: string }
-                        signature: { type: string, description: Base64 INTERNAL AUTHENTICATE response }
+                        challengeId:
+                          type: string
+                        signature:
+                          type: string
+                          description: Base64 INTERNAL AUTHENTICATE response
+            example:
+              profileId: 672a9c2e3f1b2c4d5e6f7890
+              countryCode: TR
+              chip:
+                sod: <base64 EF.SOD>
+                dataGroups:
+                  '1': <base64 EF.DG1>
+                  '2': <base64 EF.DG2>
       responses:
         '200':
           description: Chip validation result
+          content:
+            application/json:
+              examples:
+                verified_held_for_review_no_clone_detection:
+                  summary: Verified, held for review (no clone detection)
+                  value:
+                    status: UNDER_REVIEW
+                    chipAuthenticated: false
+                    sodSignatureValid: true
+                    certificateChainValid: true
+                    dataGroupHashesValid: true
+                    documentDataMatch: true
+                    visualDataMatch: true
+                    documentSignerCountry: TR
+                    authenticityScore: 1
+                    riskScore: 10
+                    errors:
+                    - textCode: CLONE_DETECTION_NOT_PERFORMED
+                      severity: warning
+                    validationId: 672...
+                tampered_data_group:
+                  summary: Tampered data group
+                  value:
+                    status: REJECTED
+                    dataGroupHashesValid: false
+                    errors:
+                    - textCode: DG_HASH_MISMATCH
+                      severity: critical
+                      group: 2
         '400':
           description: Missing or malformed chip files, or a client attestation (not accepted)
+          content:
+            application/json:
+              examples:
+                client_attestation_refused:
+                  summary: Client attestation refused
+                  value:
+                    success: false
+                    errors:
+                    - textCode: CHIP_ATTESTATION_NOT_ACCEPTED
         '403':
           description: Profile access denied
+      description: Server-side passive authentication of the raw chip files (EF.SOD and data groups).
   /kyc/profiles:
     post:
-      tags: [Integrator]
+      tags:
+      - Integrator
       summary: Create integrator profile and mint hosted redirect URL (v2 write token, ttl default 900s)
       security:
-        - apiKeyAuth: []
+      - apiKeyAuth: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [integrationExternalRef, returnUrl, state]
+              required:
+              - integrationExternalRef
+              - returnUrl
+              - state
               properties:
                 integrationExternalRef:
                   type: string
@@ -1142,7 +871,9 @@ paths:
                   type: string
                 channel:
                   type: string
-                  enum: [web, mobile]
+                  enum:
+                  - web
+                  - mobile
                 returnUrl:
                   type: string
                 state:
@@ -1153,39 +884,99 @@ paths:
                   maximum: 604800
                 workflowId:
                   type: string
+            example:
+              integrationExternalRef: order-12345
+              countryCode: TR
+              channel: mobile
+              returnUrl: https://yourapp.com/kyc/callback
+              state: csrf-token-abc
+              ttlSeconds: 900
       responses:
         '201':
           description: Created
+          content:
+            application/json:
+              examples:
+                created:
+                  summary: Created
+                  value:
+                    profileId: 672...
+                    redirectUrl: https://armith.onrender.com/m/start?t=eyJ...
+                    expiresAt: '2026-06-01T13:00:00Z'
+      description: Create hosted capture session. API key only.
   /kyc/hosted-sessions:
     post:
-      tags: [Integrator]
+      tags:
+      - Integrator
       summary: One-shot hosted web capture session
       security:
-        - apiKeyAuth: []
+      - apiKeyAuth: []
       responses:
         '201':
           description: Created
+          content:
+            application/json:
+              examples:
+                created:
+                  summary: Created
+                  value:
+                    profileId: 672...
+                    redirectUrl: https://.../w/start?t=...
+      description: Quick hosted web session. API key only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              integrationExternalRef: session-abc
+              countryCode: TR
+              returnUrl: https://yourapp.com/kyc/callback
+              state: csrf-abc
   /kyc/profiles/{profileId}/sessions:
     post:
-      tags: [Integrator]
+      tags:
+      - Integrator
       summary: Mint an additional capture session for an existing profile
       security:
-        - apiKeyAuth: []
+      - apiKeyAuth: []
       parameters:
-        - name: profileId
-          in: path
-          required: true
-          schema:
-            type: string
+      - name: profileId
+        in: path
+        required: true
+        schema:
+          type: string
+        example: 672a9c2e3f1b2c4d5e6f7890
       responses:
         '200':
           description: Session minted
+        '201':
+          description: Created
+          content:
+            application/json:
+              examples:
+                created:
+                  summary: Created
+                  value:
+                    sessionId: sess_abc
+                    redirectUrl: https://...
+                    expiresAt: '...'
+      description: Create a new capture session for an existing profile. API key only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              channel: web
+              returnUrl: https://yourapp.com/kyc/callback
+              state: new-state
+              ttlSeconds: 1800
   /kyc/sessions/consent:
     post:
-      tags: [Integrator]
+      tags:
+      - Integrator
       summary: Record capture consent (write token only)
       security:
-        - captureSession: []
+      - captureSession: []
       requestBody:
         content:
           application/json:
@@ -1195,40 +986,78 @@ paths:
                 purpose:
                   type: string
                   default: identity_verification
+            example:
+              purpose: identity_verification
       responses:
         '200':
           description: ok, consentCapturedAt, consentPurpose
+          content:
+            application/json:
+              examples:
+                recorded:
+                  summary: Recorded
+                  value:
+                    ok: true
+                    consentCapturedAt: '2026-09-18T20:00:00.000Z'
+                    consentPurpose: identity_verification
+      description: Write capture token only. Purpose defaults to identity_verification.
   /kyc/sessions/complete:
     post:
-      tags: [Integrator]
+      tags:
+      - Integrator
       summary: Exchange a one-time result code (slim profileId + status + externalRef)
       security:
-        - apiKeyAuth: []
+      - apiKeyAuth: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [code]
+              required:
+              - code
               properties:
                 code:
                   type: string
                 state:
                   type: string
+            example:
+              code: abc123def456
+              state: csrf-token-abc
       responses:
         '200':
           description: Slim profile status
+          content:
+            application/json:
+              examples:
+                approved:
+                  summary: Approved
+                  value:
+                    profileId: 672a9c2e3f1b2c4d5e6f7890
+                    status: approved
+                    integrationExternalRef: order-12345
         '400':
           description: RESULT_CODE_INVALID
+          content:
+            application/json:
+              examples:
+                invalid_code:
+                  summary: Invalid code
+                  value:
+                    status: failed
+                    errors:
+                    - textCode: RESULT_CODE_INVALID
         '503':
           description: RESULT_CODE_STORE_UNAVAILABLE
+      description: 'Exchange result code for a slim verification result. Full scores: webhook or GET /kyc/status.
+        API key only.'
   /kyc/sessions/result-code:
     post:
-      tags: [Integrator]
+      tags:
+      - Integrator
       summary: Mint a result code (write session; profile must be terminal; default TTL 900s)
       security:
-        - captureSession: []
+      - captureSession: []
       responses:
         '200':
           description: Code issued
@@ -1236,388 +1065,3 @@ paths:
           description: RESULT_CODE_NOT_READY
         '503':
           description: RESULT_CODE_STORE_UNAVAILABLE
-  /kyb/profiles:
-    get:
-      tags: [KYB]
-      summary: List KYB entity records (manual CRUD)
-      security:
-        - apiKeyAuth: []
-      responses:
-        '200':
-          description: List
-    post:
-      tags: [KYB]
-      summary: Create a KYB entity record
-      security:
-        - apiKeyAuth: []
-      responses:
-        '201':
-          description: Created
-  /admin/workflows:
-    get:
-      tags: [Admin]
-      summary: List verification workflow overlays
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Workflows
-    put:
-      tags: [Admin]
-      summary: Upsert a workflow overlay
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Saved
-  /admin/data-subject/{profileId}:
-    delete:
-      tags: [Admin]
-      summary: Delete data-subject records
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: profileId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '204':
-          description: Deleted
-        '409':
-          description: Legal hold
-  /admin/account/usage:
-    get:
-      tags: [Admin]
-      summary: Usage for the current month and plan
-      description: 'Requires: reviewer or admin dashboard session.'
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed
-  /admin/account/usage/export.csv:
-    get:
-      tags: [Admin]
-      summary: Monthly usage as CSV (columns total, decided, one per status)
-      description: 'Requires: admin.'
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed
-  /admin/audit-log:
-    get:
-      tags: [Audit]
-      summary: Admin audit log (tamper-evident chain)
-      description: 'Requires: audit reader.'
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed
-  /admin/audit-log/acknowledge:
-    post:
-      tags: [Audit]
-      summary: Acknowledge a gap found in the audit chain
-      description: 'Requires: admin.'
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed
-  /admin/audit-log/verify:
-    get:
-      tags: [Audit]
-      summary: Verify the audit chain and report where it breaks
-      description: 'Requires: audit reader.'
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed
-  '/admin/profiles/{profileId}/audit-pack':
-    get:
-      tags: [Audit]
-      summary: Audit pack for one case (evidence, decisions, chain state, sha256)
-      description: 'Requires: audit reader.'
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: profileId
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed
-  /admin/settings/history:
-    get:
-      tags: [Audit]
-      summary: History of configuration changes
-      description: 'Requires: audit reader.'
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed
-  '/admin/data-subject/{profileId}/export':
-    get:
-      tags: [Admin]
-      summary: Export everything held about one case
-      description: 'Requires: admin.'
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: profileId
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed
-  /admin/errors/summary:
-    get:
-      tags: [Admin]
-      summary: Summary of verification errors by code
-      description: 'Requires: dashboard session.'
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed
-  /admin/reverification/due:
-    get:
-      tags: [Admin]
-      summary: Approved cases due for re-verification (add format=csv for CSV)
-      description: 'Requires: reviewer.'
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed
-  '/admin/verifications/{profileId}/events':
-    get:
-      tags: [Admin]
-      summary: Timeline of events for one case
-      description: 'Requires: dashboard session.'
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: profileId
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed
-  '/admin/videocall/{id}/evidence':
-    get:
-      tags: [Admin]
-      summary: Evidence of a video call session
-      description: 'Requires: reviewer.'
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed
-  '/admin/videocall/{id}/copilot':
-    post:
-      tags: [Admin]
-      summary: Briefing for the human agent during a video call
-      description: 'Requires: reviewer.'
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed
-  /admin/workflows/profiles:
-    get:
-      tags: [Admin]
-      summary: Ready-made regulation profiles (steps, rules, advisory retention)
-      description: 'Requires: dashboard session.'
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed
-  /admin/workflows/rule-catalog:
-    get:
-      tags: [Admin]
-      summary: Signals and operators available to policy rules
-      description: 'Requires: dashboard session.'
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed
-  /admin/workflows/preview:
-    post:
-      tags: [Admin]
-      summary: Preview policy rules against a sample case without saving
-      description: 'Requires: admin.'
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed
-  '/admin/workflows/{workflowId}/revisions':
-    get:
-      tags: [Admin]
-      summary: Revision history of a workflow
-      description: 'Requires: dashboard session.'
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: workflowId
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed
-  '/admin/manual-reviews/{profileId}':
-    patch:
-      tags: [Manual review]
-      summary: Update a manual review item (assignee, note)
-      description: 'Requires: reviewer.'
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: profileId
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed
-  '/admin/manual-reviews/{profileId}/enqueue':
-    post:
-      tags: [Manual review]
-      summary: Put a case into the manual review queue
-      description: 'Requires: reviewer.'
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: profileId
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed
-  '/admin/webhook-deliveries/{deliveryId}/retry':
-    post:
-      tags: [Webhooks]
-      summary: Retry a failed webhook delivery
-      description: 'Requires: admin.'
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: deliveryId
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Missing or invalid credentials
-        '403':
-          description: Role not allowed

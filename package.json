@@ -3,13 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predocs:dev": "node scripts/gen-playground.mjs",
     "docs:dev": "vitepress dev",
+    "predocs:build": "node scripts/gen-playground.mjs",
     "docs:build": "vitepress build",
     "docs:preview": "vitepress preview",
     "check:seo": "node scripts/check-seo.mjs",
     "ci": "npm run docs:build && npm run check:seo"
   },
   "devDependencies": {
+    "js-yaml": "^5.5.0",
     "vitepress": "^1.6.3"
   },
   "engines": {
