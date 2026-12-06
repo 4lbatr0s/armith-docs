@@ -614,6 +614,24 @@ paths:
           description: Agent LiveKit JWT
         '409':
           description: VIDEOCALL_ALREADY_CLAIMED
+  '/admin/videocall/{id}/release':
+    post:
+      tags: [Admin]
+      summary: Give a claimed Video Ident session back without a decision
+      description: Only the reviewer who holds the claim can release it, and a decided call is never released. A live call goes back to the waiting queue.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: "released: true, or false when this reviewer does not hold the claim (already released or decided)"
+        '404':
+          description: Videocall session not found
   '/admin/videocall/{id}/disposition':
     post:
       tags: [Admin]
