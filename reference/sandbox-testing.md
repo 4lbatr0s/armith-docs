@@ -7,7 +7,7 @@ description: "Test every outcome with a sandbox key and a scenario, without quot
 Test without LLM calls or quota. Use a **Sandbox** key (`ak_test_...`, Dashboard → Integrations → API Keys) + `sandboxScenario` on `id-check` / `selfie-check`. Any image URL works — no upload needed.
 
 ```bash
-curl -X POST "https://armith-backend-live.onrender.com/kyc/id-check" \
+curl -X POST "https://armith.mountain42.dev/kyc/id-check" \
   -H "x-api-key: ak_test_YOUR_KEY" -H "Content-Type: application/json" \
   -d '{"countryCode": "TR", "frontImageUrl": "https://example.com/test.jpg", "sandboxScenario": "approved"}'
 ```

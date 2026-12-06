@@ -29,7 +29,7 @@ Subscribe to all (default) or pick a subset per webhook.
 
 Or via API (`Authorization: Bearer <CLERK_JWT>`):
 ```bash
-curl -X POST "https://armith-backend-live.onrender.com/admin/webhooks/signing-key/default" \
+curl -X POST "https://armith.mountain42.dev/admin/webhooks/signing-key/default" \
   -H "Authorization: Bearer $CLERK_JWT"
 ```
 
@@ -39,7 +39,7 @@ curl -X POST "https://armith-backend-live.onrender.com/admin/webhooks/signing-ke
 
 Dashboard **or**:
 ```bash
-curl -X POST "https://armith-backend-live.onrender.com/admin/webhooks" \
+curl -X POST "https://armith.mountain42.dev/admin/webhooks" \
   -H "Authorization: Bearer $CLERK_JWT" \
   -H "Content-Type: application/json" \
   -d '{

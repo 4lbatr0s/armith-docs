@@ -14,8 +14,8 @@ info:
 
     Webhooks are signed with HMAC: see the webhooks guide. Full documentation: https://armith-docs-standalone.onrender.com
 servers:
-- url: https://armith-backend-live.onrender.com
-  description: Sandbox / shared backend
+- url: https://armith.mountain42.dev
+  description: Sandbox
 tags:
 - name: Health
 - name: KYC

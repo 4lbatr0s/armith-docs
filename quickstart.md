@@ -21,7 +21,7 @@ You need a **sandbox key** (`ak_test_…`). Create one in **Dashboard → Integr
    ::: code-group
 
    ```bash [curl]
-   curl -X POST "https://armith-backend-live.onrender.com/kyc/id-check" \
+   curl -X POST "https://armith.mountain42.dev/kyc/id-check" \
      -H "x-api-key: $ARMITH_API_KEY" \
      -H "Content-Type: application/json" \
      -d '{"countryCode": "TR", "frontImageUrl": "https://example.com/test.jpg", "sandboxScenario": "approved"}'
@@ -59,7 +59,7 @@ You need a **sandbox key** (`ak_test_…`). Create one in **Dashboard → Integr
 4. Ask for the status of that profile.
 
    ```bash
-   curl "https://armith-backend-live.onrender.com/kyc/status/PROFILE_ID" \
+   curl "https://armith.mountain42.dev/kyc/status/PROFILE_ID" \
      -H "x-api-key: $ARMITH_API_KEY"
    ```
 
@@ -92,10 +92,10 @@ Examples below use a sandbox key. Switch to a live key (`ak_live_…`) only afte
 
 ```bash
 # 1. Health check
-curl -sS "https://armith-backend-live.onrender.com/health"
+curl -sS "https://armith.mountain42.dev/health"
 
 # 2. Get upload URL for ID front
-curl -X POST "https://armith-backend-live.onrender.com/kyc/upload-url" \
+curl -X POST "https://armith.mountain42.dev/kyc/upload-url" \
   -H "x-api-key: ak_test_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{"fileType": "image/jpeg", "documentType": "id-front"}'
@@ -107,7 +107,7 @@ curl -X PUT "UPLOAD_URL_FROM_STEP_2" \
   --data-binary "@./id-front.jpg"
 
 # 4. Run ID verification
-curl -X POST "https://armith-backend-live.onrender.com/kyc/id-check" \
+curl -X POST "https://armith.mountain42.dev/kyc/id-check" \
   -H "x-api-key: ak_test_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -117,7 +117,7 @@ curl -X POST "https://armith-backend-live.onrender.com/kyc/id-check" \
 # Save the "profileId" from response
 
 # 5. Check status
-curl -X GET "https://armith-backend-live.onrender.com/kyc/status/PROFILE_ID" \
+curl -X GET "https://armith.mountain42.dev/kyc/status/PROFILE_ID" \
   -H "x-api-key: ak_test_YOUR_KEY"
 ```
 
@@ -138,7 +138,7 @@ curl -X GET "https://armith-backend-live.onrender.com/kyc/status/PROFILE_ID" \
 
 ```bash
 # 1. Create a KYC session (your backend)
-curl -X POST "https://armith-backend-live.onrender.com/kyc/profiles" \
+curl -X POST "https://armith.mountain42.dev/kyc/profiles" \
   -H "x-api-key: ak_test_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -156,7 +156,7 @@ curl -X POST "https://armith-backend-live.onrender.com/kyc/profiles" \
 # 3. User redirects back to your returnUrl with ?code=xxx&state=xxx
 
 # 4. Exchange code for result (your backend)
-curl -X POST "https://armith-backend-live.onrender.com/kyc/sessions/complete" \
+curl -X POST "https://armith.mountain42.dev/kyc/sessions/complete" \
   -H "x-api-key: ak_test_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{"code": "CODE_FROM_CALLBACK", "state": "csrf-token-abc123"}'
@@ -190,7 +190,7 @@ npm install github:armith/kyc-capture
 import { ArmithKyc } from '@armith/kyc-react-native';
 
 const kyc = new ArmithKyc({ 
-  apiBaseUrl: 'https://armith-backend-live.onrender.com' 
+  apiBaseUrl: 'https://armith.mountain42.dev' 
 });
 
 // 1. Your backend creates session, returns redirectUrl

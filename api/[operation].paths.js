@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { load } from 'js-yaml';
 import { operationId, operations } from '../scripts/operations.mjs';
 
-const BASE = 'https://armith-backend-live.onrender.com';
+const BASE = 'https://armith.mountain42.dev';
 
 const json = (value) => JSON.stringify(value, null, 2);
 

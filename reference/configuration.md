@@ -17,8 +17,8 @@ Defaults work for most tenants. Change only what you need: **Admin → Settings*
 | `lenient` | Low-risk flows, higher pass rates |
 
 ```bash
-curl -X GET "https://armith-backend-live.onrender.com/config/presets"
-curl -X POST "https://armith-backend-live.onrender.com/config/preset" \
+curl -X GET "https://armith.mountain42.dev/config/presets"
+curl -X POST "https://armith.mountain42.dev/config/preset" \
   -H "Authorization: Bearer $CLERK_JWT" -H "Content-Type: application/json" \
   -d '{"preset": "balanced"}'
 ```

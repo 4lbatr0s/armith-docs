@@ -11,7 +11,7 @@ Complete reference for `POST /kyc/id-check`.
 ## Endpoint
 
 ```
-POST https://armith-backend-live.onrender.com/kyc/id-check
+POST https://armith.mountain42.dev/kyc/id-check
 ```
 
 ---

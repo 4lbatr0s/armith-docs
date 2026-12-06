@@ -35,7 +35,7 @@ Result codes stay valid for **15 minutes** by default (`KYC_RESULT_CODE_TTL_SECO
 ## Step 1: Create a Session
 
 ```bash
-curl -X POST "https://armith-backend-live.onrender.com/kyc/profiles" \
+curl -X POST "https://armith.mountain42.dev/kyc/profiles" \
   -H "x-api-key: ak_live_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -117,7 +117,7 @@ app.get('/kyc/callback', async (req, res) => {
 ## Step 4: Exchange Code for Result
 
 ```bash
-curl -X POST "https://armith-backend-live.onrender.com/kyc/sessions/complete" \
+curl -X POST "https://armith.mountain42.dev/kyc/sessions/complete" \
   -H "x-api-key: ak_live_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{"code": "CODE_FROM_CALLBACK", "state": "csrf-token-abc123"}'
@@ -140,7 +140,7 @@ curl -X POST "https://armith-backend-live.onrender.com/kyc/sessions/complete" \
 User's photos rejected? Create a fresh capture link for the same profile:
 
 ```bash
-curl -X POST "https://armith-backend-live.onrender.com/kyc/profiles/PROFILE_ID/sessions" \
+curl -X POST "https://armith.mountain42.dev/kyc/profiles/PROFILE_ID/sessions" \
   -H "x-api-key: ak_live_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{"channel": "web", "returnUrl": "https://yourapp.com/kyc/callback", "state": "new-state-xyz", "ttlSeconds": 1800}'

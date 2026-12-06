@@ -11,7 +11,7 @@ Complete reference for `POST /kyc/selfie-check`.
 ## Endpoint
 
 ```
-POST https://armith-backend-live.onrender.com/kyc/selfie-check
+POST https://armith.mountain42.dev/kyc/selfie-check
 ```
 
 ---

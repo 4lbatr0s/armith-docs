@@ -32,7 +32,7 @@ KYC hosted capture (`/w/start`, `/m/start`) never includes this step.
 ## Mint a session
 
 ```
-POST https://armith-backend-live.onrender.com/kyc/videocall/session
+POST https://armith.mountain42.dev/kyc/videocall/session
 ```
 
 Headers: `x-api-key` or `X-Verification-Session` (capture **write** token). Video Ident must be enabled. By default the profile KYC status must already be `APPROVED` (`VIDEOCALL_KYC_REQUIRED` / 4314 if not). Turn off `videocallRequiresKycApproved` to skip that check.
