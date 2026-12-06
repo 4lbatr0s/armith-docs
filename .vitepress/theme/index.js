@@ -1,6 +1,8 @@
 import DefaultTheme from 'vitepress/theme';
 import RestApiPlayground from './RestApiPlayground.vue';
-import './armith-neo-brutalist.css';
+import './armith-fonts.css';
+import './armith-tokens.css';
+import './armith-docs.css';
 
 export default {
   extends: DefaultTheme,
